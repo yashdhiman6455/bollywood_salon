@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-label="Kabir, precision cuts specialist">
+  <defs>
+    <linearGradient id="kabirBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#162033"/>
+      <stop offset="0.5" stop-color="#121218"/>
+      <stop offset="1" stop-color="#08080B"/>
+    </linearGradient>
+    <linearGradient id="kabirGold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFF5CC"/>
+      <stop offset="0.52" stop-color="#E6D598"/>
+      <stop offset="1" stop-color="#9A761C"/>
+    </linearGradient>
+    <radialGradient id="kabirGlow" cx="50%" cy="28%" r="62%">
+      <stop offset="0" stop-color="#7DD3FC" stop-opacity="0.16"/>
+      <stop offset="0.5" stop-color="#D4AF37" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="800" fill="url(#kabirBg)"/>
+  <rect width="800" height="800" fill="url(#kabirGlow)"/>
+  <circle cx="400" cy="285" r="176" fill="none" stroke="#E6D598" stroke-width="3" opacity="0.25"/>
+  <path d="M170 800 C205 640 295 565 400 565 C505 565 595 640 630 800Z" fill="#090A10"/>
+  <path d="M350 500 C350 555 370 590 400 590 C430 590 450 555 450 500 L450 440 L350 440Z" fill="#A97858" opacity="0.78"/>
+  <ellipse cx="400" cy="350" rx="110" ry="142" fill="#BD8A66"/>
+  <path d="M292 338 C292 232 350 176 430 184 C500 191 526 246 510 338 C486 292 452 274 402 276 C356 278 322 298 292 338Z" fill="#0A0B10"/>
+  <path d="M300 326 C340 286 456 278 502 320" fill="none" stroke="url(#kabirGold)" stroke-width="8" stroke-linecap="round" opacity="0.58"/>
+  <path d="M350 360 H374 M426 360 H450" stroke="#17100D" stroke-width="8" stroke-linecap="round"/>
+  <path d="M374 420 C392 432 414 432 430 420" fill="none" stroke="#4E281F" stroke-width="6" stroke-linecap="round"/>
+  <path d="M326 402 C344 468 370 498 400 498 C430 498 456 468 474 402 C454 444 430 462 400 462 C370 462 346 444 326 402Z" fill="#171217" opacity="0.86"/>
+  <g transform="translate(548 500) rotate(24)">
+    <circle cx="0" cy="0" r="28" fill="none" stroke="#E6D598" stroke-width="8"/>
+    <circle cx="72" cy="0" r="28" fill="none" stroke="#E6D598" stroke-width="8"/>
+    <path d="M20 18 L118 116 M52 18 L-46 116" stroke="#E6D598" stroke-width="8" stroke-linecap="round"/>
+  </g>
+  <g fill="#E6D598" opacity="0.7">
+    <path d="M210 210 l8 19 20 8 -20 8 -8 20 -8 -20 -20 -8 20 -8z"/>
+    <circle cx="610" cy="280" r="5"/>
+  </g>
+</svg>

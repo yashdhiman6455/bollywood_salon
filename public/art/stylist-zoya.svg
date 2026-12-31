@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-label="Zoya, glam director">
+  <defs>
+    <linearGradient id="zoyaBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#35101F"/>
+      <stop offset="0.52" stop-color="#151018"/>
+      <stop offset="1" stop-color="#08080A"/>
+    </linearGradient>
+    <linearGradient id="zoyaGold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFF5CC"/>
+      <stop offset="0.5" stop-color="#E6D598"/>
+      <stop offset="1" stop-color="#B88924"/>
+    </linearGradient>
+    <radialGradient id="zoyaGlow" cx="50%" cy="28%" r="64%">
+      <stop offset="0" stop-color="#FF2E63" stop-opacity="0.30"/>
+      <stop offset="0.55" stop-color="#D4AF37" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="800" fill="url(#zoyaBg)"/>
+  <rect width="800" height="800" fill="url(#zoyaGlow)"/>
+  <circle cx="400" cy="285" r="180" fill="none" stroke="#FF2E63" stroke-width="3" opacity="0.22"/>
+  <circle cx="400" cy="285" r="214" fill="none" stroke="#E6D598" stroke-width="2" opacity="0.18"/>
+  <path d="M165 800 C205 638 295 565 400 565 C505 565 595 638 635 800Z" fill="#0B0910"/>
+  <path d="M350 500 C350 555 370 590 400 590 C430 590 450 555 450 500 L450 438 L350 438Z" fill="#C99572" opacity="0.82"/>
+  <ellipse cx="400" cy="348" rx="114" ry="146" fill="#D6A783"/>
+  <path d="M286 350 C276 220 356 150 456 174 C540 194 552 292 516 382 C500 300 462 260 404 264 C348 268 310 300 286 350Z" fill="#160F16"/>
+  <path d="M292 330 C330 240 468 218 520 306" fill="none" stroke="url(#zoyaGold)" stroke-width="9" stroke-linecap="round" opacity="0.72"/>
+  <path d="M344 360 C360 350 378 350 392 360" fill="none" stroke="#2A1720" stroke-width="7" stroke-linecap="round"/>
+  <path d="M408 360 C424 350 444 350 458 360" fill="none" stroke="#2A1720" stroke-width="7" stroke-linecap="round"/>
+  <path d="M352 382 C366 390 380 390 392 382" fill="none" stroke="#FF2E63" stroke-width="4" stroke-linecap="round"/>
+  <path d="M408 382 C422 390 438 390 450 382" fill="none" stroke="#FF2E63" stroke-width="4" stroke-linecap="round"/>
+  <path d="M374 430 C392 444 414 444 430 430 C418 458 386 458 374 430Z" fill="#B81742"/>
+  <path d="M310 540 C350 575 450 575 490 540" fill="none" stroke="#E6D598" stroke-width="3" opacity="0.34"/>
+  <g fill="#E6D598">
+    <circle cx="286" cy="420" r="8" opacity="0.85"/>
+    <circle cx="514" cy="420" r="8" opacity="0.85"/>
+    <path d="M610 220 l10 24 25 10 -25 10 -10 25 -10 -25 -25 -10 25 -10z" opacity="0.82"/>
+  </g>
+</svg>

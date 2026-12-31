@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-label="Precision grooming artwork">
+  <defs>
+    <linearGradient id="groomBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#111827"/>
+      <stop offset="0.48" stop-color="#111116"/>
+      <stop offset="1" stop-color="#07070A"/>
+    </linearGradient>
+    <linearGradient id="groomGold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFF5CC"/>
+      <stop offset="0.5" stop-color="#E6D598"/>
+      <stop offset="1" stop-color="#9A761C"/>
+    </linearGradient>
+    <radialGradient id="groomGlow" cx="35%" cy="30%" r="60%">
+      <stop offset="0" stop-color="#7DD3FC" stop-opacity="0.16"/>
+      <stop offset="0.45" stop-color="#D4AF37" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#groomBg)"/>
+  <rect width="1200" height="800" fill="url(#groomGlow)"/>
+  <g transform="translate(170 120) rotate(-12 180 260)">
+    <rect x="120" y="40" width="120" height="470" rx="60" fill="#0B0B10" stroke="url(#groomGold)" stroke-width="10"/>
+    <path d="M120 150 H240 M120 250 H240 M120 350 H240" stroke="#E6D598" stroke-width="18" opacity="0.82"/>
+    <path d="M120 200 H240 M120 300 H240 M120 400 H240" stroke="#FF2E63" stroke-width="18" opacity="0.72"/>
+    <ellipse cx="180" cy="520" rx="72" ry="28" fill="url(#groomGold)" opacity="0.85"/>
+  </g>
+  <path d="M520 800 C545 660 625 595 720 595 C815 595 895 660 920 800Z" fill="#08080D"/>
+  <path d="M680 510 C680 570 698 608 724 608 C750 608 768 570 768 510 L768 452 L680 452Z" fill="#B98763" opacity="0.68"/>
+  <ellipse cx="724" cy="382" rx="112" ry="146" fill="#C99A72" opacity="0.78"/>
+  <path d="M612 360 C610 245 680 184 768 202 C842 218 866 292 842 382 C820 318 782 292 724 294 C672 296 638 318 612 360Z" fill="#0B0B10"/>
+  <path d="M616 350 C650 300 704 282 760 294" fill="none" stroke="url(#groomGold)" stroke-width="8" stroke-linecap="round" opacity="0.62"/>
+  <path d="M640 430 C660 470 690 492 724 492 C758 492 788 470 808 430 C790 520 760 552 724 552 C688 552 658 520 640 430Z" fill="#171217" opacity="0.88"/>
+  <path d="M675 392 H700 M748 392 H773" stroke="#1A1210" stroke-width="8" stroke-linecap="round"/>
+  <g transform="translate(880 180) rotate(18)">
+    <rect x="0" y="0" width="210" height="28" rx="14" fill="url(#groomGold)"/>
+    <rect x="18" y="28" width="174" height="110" rx="22" fill="#111116" stroke="#E6D598" stroke-width="5"/>
+    <path d="M42 55 V112 M72 55 V112 M102 55 V112 M132 55 V112 M162 55 V112" stroke="#E6D598" stroke-width="5" opacity="0.72"/>
+  </g>
+  <g fill="#E6D598" opacity="0.72">
+    <circle cx="420" cy="180" r="5"/>
+    <circle cx="470" cy="245" r="3"/>
+    <circle cx="1030" cy="560" r="5"/>
+    <path d="M990 330 l8 18 19 8 -19 8 -8 19 -8 -19 -19 -8 19 -8z"/>
+  </g>
+</svg>

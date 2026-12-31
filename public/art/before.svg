@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-label="Before salon transformation">
+  <defs>
+    <linearGradient id="beforeBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#16161B"/>
+      <stop offset="0.55" stop-color="#23232C"/>
+      <stop offset="1" stop-color="#0A0A0D"/>
+    </linearGradient>
+    <radialGradient id="beforeGlow" cx="38%" cy="30%" r="62%">
+      <stop offset="0" stop-color="#A1A1AA" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#beforeBg)"/>
+  <rect width="1200" height="800" fill="url(#beforeGlow)"/>
+  <path d="M360 800 C392 650 486 590 600 590 C714 590 808 650 840 800Z" fill="#101015"/>
+  <path d="M548 512 C548 570 570 606 600 606 C630 606 652 570 652 512 L652 452 L548 452Z" fill="#8F6B55" opacity="0.55"/>
+  <ellipse cx="600" cy="386" rx="116" ry="148" fill="#A77F65" opacity="0.62"/>
+  <path d="M470 390 C430 300 470 205 555 184 C650 160 742 210 752 310 C760 382 724 430 700 455 C704 380 676 326 620 318 C560 310 512 340 470 390Z" fill="#25232A"/>
+  <path d="M486 330 C450 360 438 420 455 470 C470 515 500 545 535 565 C492 500 492 430 510 372Z" fill="#1B1A20"/>
+  <path d="M710 318 C760 350 778 420 752 480 C735 520 704 548 668 565 C710 500 716 430 696 370Z" fill="#1D1B22"/>
+  <g fill="none" stroke="#6B6874" stroke-width="5" stroke-linecap="round" opacity="0.55">
+    <path d="M520 245 C485 270 470 305 472 345"/>
+    <path d="M565 210 C535 245 525 280 532 320"/>
+    <path d="M625 205 C650 240 655 275 642 315"/>
+    <path d="M680 235 C710 270 716 310 704 350"/>
+    <path d="M455 405 C430 430 425 465 440 495"/>
+    <path d="M748 400 C775 430 778 465 760 500"/>
+  </g>
+  <g fill="#A1A1AA" opacity="0.35">
+    <circle cx="350" cy="250" r="4"/>
+    <circle cx="820" cy="280" r="5"/>
+    <circle cx="285" cy="520" r="3"/>
+    <circle cx="900" cy="560" r="4"/>
+  </g>
+  <path d="M180 690 H420" stroke="#A1A1AA" stroke-width="2" opacity="0.16"/>
+  <path d="M780 150 H1020" stroke="#A1A1AA" stroke-width="2" opacity="0.14"/>
+</svg>

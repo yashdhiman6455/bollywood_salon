@@ -1,0 +1,130 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --mouse-x: 50%;
+  --mouse-y: 50%;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  overflow-x: hidden;
+  background: #FDFBD4;
+  color: #1A1A1A;
+  font-family: 'Raleway', Inter, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+html.dark body.dark {
+  background: #0A0A0A;
+  color: #FDFBD4;
+}
+
+body.modal-open {
+  overflow: hidden;
+}
+
+::selection {
+  background: #D4A817;
+  color: #0A0A0A;
+}
+html.dark ::selection {
+  background: #D4A817;
+  color: #0A0A0A;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #FDFBD4;
+}
+html.dark ::-webkit-scrollbar-track {
+  background: #0A0A0A;
+}
+::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: #D4A817;
+}
+html.dark ::-webkit-scrollbar-thumb {
+  background: #D4A817;
+}
+
+@layer components {
+  .raleway {
+    @apply font-raleway;
+  }
+  .baskerville {
+    @apply font-baskerville;
+  }
+
+  .container-luxe {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6;
+  }
+
+  .glass-panel {
+    @apply border border-[#3D3D3D]/60 dark:border-[#D4A817]/10 bg-[#FDFBD4]/80 dark:bg-[#151515] shadow-glass-light dark:shadow-glass-dark backdrop-blur-xl;
+  }
+
+  .eyebrow {
+    @apply text-[10px] raleway font-semibold uppercase tracking-[0.4em] text-[#D4A817] sm:text-[11px];
+  }
+
+  .section-head {
+    @apply font-baskerville text-3xl font-bold italic tracking-tight text-[#1A1A1A] dark:text-[#FDFBD4] sm:text-5xl md:text-6xl;
+  }
+
+  .btn-gold {
+    @apply relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full bg-gold-button px-8 py-3.5 text-sm raleway font-semibold uppercase tracking-wider text-[#0A0A0A] shadow-accent transition-[transform,box-shadow] duration-300 ease-luxe will-change-transform;
+  }
+
+  .btn-gold::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.6) 48%, transparent 70%);
+    transform: translateX(-130%) skewX(-18deg);
+    transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .btn-gold:hover::after {
+    transform: translateX(130%) skewX(-18deg);
+  }
+  .btn-gold:hover {
+    background: linear-gradient(135deg, #F5D86E 0%, #E8C547 100%);
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-[#1A1A1A]/30 dark:border-[#FDFBD4]/20 bg-transparent px-8 py-3.5 text-sm raleway font-semibold uppercase tracking-wider text-[#1A1A1A] dark:text-[#FDFBD4] transition duration-300 ease-luxe hover:bg-[#1A1A1A]/10 dark:hover:bg-[#FDFBD4]/10 hover:text-[#0A0A0A] dark:hover:text-[#FDFBD4];
+  }
+
+  .logo-link {
+    mix-blend-mode: normal;
+  }
+  html.dark .logo-link {
+    mix-blend-mode: screen;
+  }
+
+  .film-grain {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    pointer-events: none;
+    opacity: 0.03;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}

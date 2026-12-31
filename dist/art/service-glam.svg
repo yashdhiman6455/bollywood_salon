@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-label="Red carpet glam artwork">
+  <defs>
+    <linearGradient id="glamBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#35101F"/>
+      <stop offset="0.46" stop-color="#141018"/>
+      <stop offset="1" stop-color="#07070A"/>
+    </linearGradient>
+    <linearGradient id="glamGold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFF5CC"/>
+      <stop offset="0.5" stop-color="#E6D598"/>
+      <stop offset="1" stop-color="#B88924"/>
+    </linearGradient>
+    <radialGradient id="glamHalo" cx="50%" cy="36%" r="55%">
+      <stop offset="0" stop-color="#FF2E63" stop-opacity="0.34"/>
+      <stop offset="0.55" stop-color="#D4AF37" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="glamSoft"><feGaussianBlur stdDeviation="18"/></filter>
+  </defs>
+  <rect width="1200" height="800" fill="url(#glamBg)"/>
+  <rect width="1200" height="800" fill="url(#glamHalo)"/>
+  <circle cx="600" cy="350" r="250" fill="none" stroke="#E6D598" stroke-width="2" opacity="0.22"/>
+  <circle cx="600" cy="350" r="310" fill="none" stroke="#FF2E63" stroke-width="2" opacity="0.12"/>
+  <path d="M350 800 C390 650 485 585 600 585 C715 585 810 650 850 800Z" fill="#09090E"/>
+  <path d="M548 505 C548 565 570 600 600 600 C630 600 652 565 652 505 L652 448 L548 448Z" fill="#C99A72" opacity="0.68"/>
+  <ellipse cx="600" cy="375" rx="122" ry="154" fill="#D9AE86" opacity="0.82"/>
+  <path d="M478 350 C470 220 555 150 655 178 C742 202 765 285 735 380 C718 300 675 260 610 265 C548 270 505 300 478 350Z" fill="#171018"/>
+  <path d="M480 330 C520 245 650 220 724 300" fill="none" stroke="url(#glamGold)" stroke-width="10" stroke-linecap="round" opacity="0.72"/>
+  <path d="M535 382 C555 370 575 370 590 382" fill="none" stroke="#2A1720" stroke-width="7" stroke-linecap="round"/>
+  <path d="M612 382 C630 370 652 370 668 382" fill="none" stroke="#2A1720" stroke-width="7" stroke-linecap="round"/>
+  <path d="M548 405 C562 414 578 414 590 405" fill="none" stroke="#FF2E63" stroke-width="4" stroke-linecap="round" opacity="0.75"/>
+  <path d="M612 405 C626 414 644 414 656 405" fill="none" stroke="#FF2E63" stroke-width="4" stroke-linecap="round" opacity="0.75"/>
+  <path d="M574 462 C590 474 612 474 628 462 C616 492 586 492 574 462Z" fill="#B81742" opacity="0.86"/>
+  <path d="M500 548 C545 585 655 585 700 548" fill="none" stroke="#E6D598" stroke-width="3" opacity="0.35"/>
+  <g opacity="0.9">
+    <path d="M820 210 l12 28 29 12 -29 12 -12 29 -12 -29 -29 -12 29 -12z" fill="url(#glamGold)"/>
+    <path d="M330 280 l8 19 20 8 -20 8 -8 20 -8 -20 -20 -8 20 -8z" fill="#FF2E63" opacity="0.75"/>
+    <circle cx="875" cy="470" r="7" fill="#E6D598"/>
+    <circle cx="315" cy="520" r="5" fill="#FF2E63"/>
+  </g>
+  <path d="M150 650 C260 610 330 610 430 650" fill="none" stroke="#E6D598" stroke-width="3" opacity="0.18"/>
+  <path d="M770 650 C870 610 950 610 1050 650" fill="none" stroke="#FF2E63" stroke-width="3" opacity="0.18"/>
+</svg>

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-label="After salon transformation">
+  <defs>
+    <linearGradient id="afterBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2B1B0F"/>
+      <stop offset="0.48" stop-color="#543A18"/>
+      <stop offset="1" stop-color="#0E0E12"/>
+    </linearGradient>
+    <linearGradient id="afterHair" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFF5CC"/>
+      <stop offset="0.38" stop-color="#E6D598"/>
+      <stop offset="0.72" stop-color="#C8A035"/>
+      <stop offset="1" stop-color="#F3E5AB"/>
+    </linearGradient>
+    <radialGradient id="afterGlow" cx="70%" cy="34%" r="62%">
+      <stop offset="0" stop-color="#E6D598" stop-opacity="0.30"/>
+      <stop offset="0.48" stop-color="#FF2E63" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="afterBlur"><feGaussianBlur stdDeviation="20"/></filter>
+  </defs>
+  <rect width="1200" height="800" fill="url(#afterBg)"/>
+  <rect width="1200" height="800" fill="url(#afterGlow)"/>
+  <circle cx="930" cy="170" r="230" fill="#FF2E63" opacity="0.10" filter="url(#afterBlur)"/>
+  <path d="M360 800 C392 650 486 590 600 590 C714 590 808 650 840 800Z" fill="#09090E"/>
+  <path d="M548 512 C548 570 570 606 600 606 C630 606 652 570 652 512 L652 452 L548 452Z" fill="#D0A17A" opacity="0.72"/>
+  <ellipse cx="600" cy="386" rx="116" ry="148" fill="#DEB28A" opacity="0.86"/>
+  <path d="M474 386 C452 250 536 164 654 186 C766 207 792 322 744 428 C724 330 674 290 602 300 C538 309 504 338 474 386Z" fill="url(#afterHair)"/>
+  <path d="M486 368 C452 478 494 578 566 620 C498 598 440 524 438 424 C436 348 464 290 516 248 C496 292 494 330 486 368Z" fill="#2A1B10"/>
+  <path d="M716 330 C774 414 752 552 674 620 C750 584 810 496 792 390 C782 330 756 282 708 248 C724 284 724 308 716 330Z" fill="#321F12"/>
+  <path d="M518 286 C578 234 670 238 716 298" fill="none" stroke="#FFF9E0" stroke-width="10" stroke-linecap="round" opacity="0.82"/>
+  <path d="M500 340 C560 292 654 290 708 334" fill="none" stroke="#FFF5CC" stroke-width="4" stroke-linecap="round" opacity="0.52"/>
+  <path d="M492 410 C522 480 520 540 490 590" fill="none" stroke="#F3E5AB" stroke-width="5" stroke-linecap="round" opacity="0.34"/>
+  <path d="M710 408 C680 486 688 548 722 596" fill="none" stroke="#F3E5AB" stroke-width="5" stroke-linecap="round" opacity="0.30"/>
+  <g fill="#FFF5CC">
+    <path d="M900 260 l11 26 26 11 -26 11 -11 26 -11 -26 -26 -11 26 -11z" opacity="0.9"/>
+    <path d="M285 230 l8 19 20 8 -20 8 -8 20 -8 -20 -20 -8 20 -8z" opacity="0.58"/>
+    <circle cx="835" cy="520" r="5" opacity="0.72"/>
+  </g>
+  <path d="M150 690 H390" stroke="#E6D598" stroke-width="2" opacity="0.24"/>
+  <path d="M810 690 H1050" stroke="#FF2E63" stroke-width="2" opacity="0.22"/>
+</svg>
