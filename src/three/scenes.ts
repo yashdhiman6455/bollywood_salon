@@ -1,4 +1,5 @@
 import {
+  CapsuleGeometry,
   Color,
   DirectionalLight,
   DoubleSide,
@@ -16,6 +17,8 @@ import {
   TextureLoader
 } from 'three';
 import { createStage, type Frame, type SceneParts } from './stage';
+import { createFinish, type Finish } from './finish';
+import { createWetFloor } from './wetfloor';
 import { createDust, createOffcuts } from './dust';
 import { BEARDS, blendCut, createHead, CUTS, type Cut, type Head } from './head';
 import { LONG_CUTS, type LongCut } from './longhair';
@@ -28,6 +31,7 @@ import {
   createScissors,
   disposeTree,
   lightStudio,
+  shade,
   steelMaterial
 } from './props';
 
@@ -38,6 +42,11 @@ const strandCount = () => (isSmall() ? 5500 : 11000);
 function addSun({ scene }: SceneParts) {
   const sun = new DirectionalLight('#fff6ec', 1.9);
   sun.position.set(2, 3.4, 3.2);
+  sun.castShadow = true;
+  sun.shadow.mapSize.setScalar(isSmall() ? 1024 : 2048);
+  sun.shadow.normalBias = 0.025;
+  sun.shadow.radius = 4;
+  Object.assign(sun.shadow.camera, { left: -4.5, right: 4.5, top: 3, bottom: -3, near: 0.5, far: 12 });
   const back = new DirectionalLight('#bfe4ee', 1.4);
   back.position.set(-3, 1, -1.5);
   scene.add(sun, back);
@@ -71,6 +80,17 @@ function seatPair(parts: SceneParts) {
     }
   };
 }
+
+/** Tells the mist where a head is, so it throws a shadow through the light. */
+function blockLight(finish: Finish, slot: number, rig: Group) {
+  const size = rig.visible ? rig.scale.x : 0;
+  finish.bodies[slot].set(rig.position.x, rig.position.y + 0.2 * size, rig.position.z, 0.85 * size);
+}
+
+/** Mist and page colour behind each chapter. */
+const AIRS = ['#6fc3c0', '#fff3ee', '#ffffff', '#eef8ff', '#8fd6a0'].map((value) => new Color(value));
+const BACKS = ['#0b3b41', '#e7c8c1', '#dfe9e7', '#9cc6de', '#1f4f30'].map((value) => new Color(value));
+const MIST_DEPTH = [0.085, 0.03, 0.025, 0.03, 0.07];
 
 function animate(head: Pick<Head, 'uniforms'>, { time, pointer, still }: Frame, wind = 1) {
   head.uniforms.uTime.value = time;
@@ -121,12 +141,13 @@ function marks(wide: boolean, half: number): { her: Mark[]; him: Mark[] } {
  */
 export function mountStory(canvas: HTMLCanvasElement, position: () => number, start: () => boolean) {
   return createStage(canvas, (parts) => {
-    const { camera } = parts;
+    const { camera, renderer } = parts;
+    const finish = createFinish(renderer, camera);
     const pair = seatPair(parts);
     const { her, him, steel } = pair;
     const grains = isSmall() ? 4500 : 9000;
     const dusts = [createDust(grains, her.head.surface), createDust(grains, him.head.surface)];
-    const snip = isSmall() ? 0.5 : 1;
+    const snip = isSmall() ? 0.4 : 0.7;
     const herOffcuts = createOffcuts(snip);
     const hisOffcuts = createOffcuts(snip);
     herOffcuts.points.position.y = -1.25;
@@ -137,6 +158,8 @@ export function mountStory(canvas: HTMLCanvasElement, position: () => number, st
     const garland = createGarland();
     her.rig.add(dusts[0].points, scissors.group, bridal.group, herOffcuts.points);
     him.rig.add(dusts[1].points, clippers.group, razor.group, garland.group, hisOffcuts.points);
+
+    for (const part of [scissors, clippers, razor, garland, bridal]) shade(part.group);
 
     const dark = [new Color('#150d0a'), new Color('#3a2116')];
     const herDye = [new Color('#3a1c0e'), new Color('#d58f4c')];
@@ -161,6 +184,7 @@ export function mountStory(canvas: HTMLCanvasElement, position: () => number, st
     };
 
     return {
+      finish,
       resize: (aspect) => {
         const half = Math.tan(MathUtils.degToRad(camera.fov / 2)) * camera.position.z * aspect;
         places = marks(aspect > 1, half);
@@ -203,6 +227,12 @@ export function mountStory(canvas: HTMLCanvasElement, position: () => number, st
         her.head.setShade(herRoot.copy(dark[0]).lerp(herDye[0], dye), herTip.copy(dark[1]).lerp(herDye[1], dye));
         him.head.setShade(hisRoot.copy(dark[0]).lerp(hisDye[0], dye), hisTip.copy(dark[1]).lerp(hisDye[1], dye));
         for (const { head } of [her, him]) head.cape.copy(capes[from]).lerp(capes[from + 1], smoothstep(within, 0.42, 0.62));
+        const turn = smoothstep(within, 0.42, 0.62);
+        finish.air.copy(AIRS[from]).lerp(AIRS[from + 1], turn);
+        finish.back.copy(BACKS[from]).lerp(BACKS[from + 1], turn);
+        finish.density.value = lerp(MIST_DEPTH[from], MIST_DEPTH[from + 1], turn);
+        blockLight(finish, 0, her.rig);
+        blockLight(finish, 1, him.rig);
         animate(her.head, frame, 1 + 2.5 * dye);
         animate(him.head, frame);
 
@@ -223,6 +253,7 @@ export function mountStory(canvas: HTMLCanvasElement, position: () => number, st
         clippers.group.position.set(1.12 - 0.12 * Math.sin(clip * Math.PI) + away * 2.6, -0.75 + clip * 0.75, 0.5);
         clippers.group.rotation.set(-0.1, -0.5, 0.42);
         clippers.blade.position.x = still ? 0 : Math.sin(time * 90) * 0.012;
+        clippers.power(1);
         const scrape = clamp((x - 2.02) / 0.35, 0, 1);
         razor.group.visible = x > 1.95 && x < 2.6;
         const off = 1 - smoothstep(x, 1.97, 2.12) + smoothstep(x, 2.34, 2.56);
@@ -264,6 +295,11 @@ export interface Look {
 export function mountLook(canvas: HTMLCanvasElement, look: () => Look, split: () => number) {
   return createStage(canvas, (parts) => {
     const { scene, camera, renderer } = parts;
+    const finish = createFinish(renderer, camera);
+    finish.air.set('#ffffff');
+    finish.back.set('#dfe9e7');
+    finish.density.value = 0.02;
+    finish.edge.set(0.25, 0.25);
     const pair = seatPair(parts);
     const { her, him } = pair;
     her.head.cape.set('#7c2f3d');
@@ -274,13 +310,11 @@ export function mountLook(canvas: HTMLCanvasElement, look: () => Look, split: ()
     let turn = 1;
     const root = new Color();
     const tip = new Color();
-    const size = { width: 1, height: 1 };
     let first = true;
 
     return {
-      resize: (aspect, width, height) => {
-        size.width = width;
-        size.height = height;
+      finish,
+      resize: (aspect) => {
         const scale = Math.min(1, 0.5 + aspect * 0.65);
         her.rig.scale.setScalar(scale * 0.96);
         him.rig.scale.setScalar(scale);
@@ -304,23 +338,19 @@ export function mountLook(canvas: HTMLCanvasElement, look: () => Look, split: ()
         animate(shown.head, frame);
         shown.rig.rotation.y = frame.pointer.x * 0.55 + turn * 2.4 + (frame.still ? 0 : Math.sin(frame.time * 0.5) * 0.12);
         shown.rig.rotation.x = frame.pointer.y * 0.12;
+        blockLight(finish, 0, shown.rig);
       },
       render: () => {
-        const { width, height } = size;
-        const line = Math.round(width * split());
-        renderer.setScissorTest(true);
+        const line = clamp(split(), 0, 1);
         // Left of the line: the same person on the way in.
         her.head.setCut(LONG_CUTS.natural);
         him.head.setCut(CUTS.overgrown);
         for (const { head } of [her, him]) head.setShade(before[0], before[1]);
-        renderer.setScissor(0, 0, line, height);
-        if (line > 0) renderer.render(scene, camera);
+        finish.draw(scene, 0, line);
         her.head.setCut(herNow);
         him.head.setCut(hisNow);
         for (const { head } of [her, him]) head.setShade(root, tip);
-        renderer.setScissor(line, 0, width - line, height);
-        if (line < width) renderer.render(scene, camera);
-        renderer.setScissorTest(false);
+        finish.draw(scene, line, 1);
       },
       lighten: pair.lighten,
       dispose: pair.dispose
@@ -397,8 +427,19 @@ const MIST = 260;
 export function mountTools(canvas: HTMLCanvasElement, onReady: (use: (tool: Tool) => void) => void, hovered: () => Tool | null) {
   return createStage(canvas, (parts) => {
     const { scene, camera, renderer } = parts;
+    const finish = createFinish(renderer, camera);
+    finish.air.set('#4fa3a6');
+    finish.back.set('#0e3a40');
+    finish.density.value = 0.1;
+    finish.edge.set(0.0001, 0.55);
     const releaseStudio = lightStudio(scene, renderer);
     addSun(parts);
+    // A wet floor with a strip light along the back of it.
+    const wet = createWetFloor();
+    const strip = new Mesh(new CapsuleGeometry(0.022, 1, 8, 16), new MeshBasicMaterial());
+    strip.material.color.set('#ff7a4d').multiplyScalar(3.2);
+    strip.rotation.z = Math.PI / 2;
+    scene.add(wet.floor, strip);
     const steel = steelMaterial();
     const scissors = createScissors(steel);
     scissors.group.position.x = 0.05;
@@ -407,8 +448,9 @@ export function mountTools(canvas: HTMLCanvasElement, onReady: (use: (tool: Tool
     const razor = createRazor(steel);
     razor.group.position.y = 0.1;
     const dryer = createDryer(steel);
-    dryer.position.y = 0.25;
-    const models = [clippers.group, scissors.group, razor.group, dryer];
+    dryer.group.position.y = 0.25;
+    const models = [clippers.group, scissors.group, razor.group, dryer.group];
+    models.forEach(shade);
     const poses = [
       [0.15, -0.5, 0.28],
       [0.3, -0.35, -0.95],
@@ -457,9 +499,13 @@ export function mountTools(canvas: HTMLCanvasElement, onReady: (use: (tool: Tool
     });
 
     return {
+      finish,
       resize: (aspect) => {
         const half = Math.tan(MathUtils.degToRad(camera.fov / 2)) * camera.position.z;
         const row = aspect > 1;
+        wet.floor.position.y = row ? -1.3 : -half * 0.86;
+        strip.position.set(0, wet.floor.position.y + 0.1, -2.4);
+        strip.scale.y = half * aspect * 2.9;
         holders.forEach((holder, i) => {
           if (row) holder.position.set(half * aspect * (-0.75 + i * 0.5), 0.3, 0);
           else holder.position.set(half * aspect * (i % 2 ? 0.5 : -0.5), half * (i < 2 ? 0.58 : -0.42), 0);
@@ -477,7 +523,9 @@ export function mountTools(canvas: HTMLCanvasElement, onReady: (use: (tool: Tool
           holder.rotation.x = pointer.y * 0.15;
         });
 
+        wet.update(time);
         const buzzing = since[0] < 1.2 && !still;
+        clippers.power(since[0] < 1.2 ? 1 : 0);
         clippers.blade.position.x = buzzing ? Math.sin(time * 95) * 0.014 : 0;
         clippers.group.rotation.z = buzzing ? Math.sin(time * 80) * 0.008 : 0;
 
@@ -488,7 +536,8 @@ export function mountTools(canvas: HTMLCanvasElement, onReady: (use: (tool: Tool
         razor.edge.rotation.z = flick * 2.5;
 
         const blowing = since[3] < 1.4 && !still;
-        dryer.rotation.z = blowing ? Math.sin(time * 70) * 0.012 : 0;
+        dryer.heat(since[3] < 1.4 ? 1 : 0.25 * Math.exp(1.4 - since[3]));
+        dryer.group.rotation.z = blowing ? Math.sin(time * 70) * 0.012 : 0;
         if (blowing) emit(holders[3], -1.0, 0.25, 3, 3.2, 0.5);
 
         for (let i = 0; i < MIST; i++) {
@@ -511,6 +560,9 @@ export function mountTools(canvas: HTMLCanvasElement, onReady: (use: (tool: Tool
         scene.traverse((node) => node instanceof Points && node.geometry.dispose());
         droplets.dispose();
         holders.forEach(disposeTree);
+        wet.dispose();
+        strip.geometry.dispose();
+        strip.material.dispose();
         releaseStudio();
       }
     };

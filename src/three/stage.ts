@@ -1,4 +1,5 @@
-import { PerspectiveCamera, Scene, WebGLRenderer } from 'three';
+import { PCFShadowMap, PerspectiveCamera, Scene, WebGLRenderer } from 'three';
+import type { Finish } from './finish';
 
 export interface Frame {
   delta: number;
@@ -18,8 +19,10 @@ export interface SceneParts {
 export interface SceneHandlers {
   frame: (frame: Frame) => void;
   resize?: (aspect: number, width: number, height: number) => void;
-  /** Replaces the plain render, e.g. for a split-screen comparison. */
-  render?: () => void;
+  /** Mist, glow and colour grading. Without it the scene is drawn as is. */
+  finish?: Finish;
+  /** Replaces the single draw into `finish`, e.g. for a split-screen comparison. */
+  render?: (finish: Finish) => void;
   /** Called with 0.75, 0.5... when the device cannot keep up. */
   lighten?: (quality: number) => void;
   dispose?: () => void;
@@ -42,6 +45,8 @@ export function createStage(
   } catch {
     return null;
   }
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = PCFShadowMap;
   const scene = new Scene();
   const camera = new PerspectiveCamera(32, 1, 0.1, 40);
   camera.position.z = 7;
@@ -57,6 +62,8 @@ export function createStage(
   let quality = 1;
   let frames = 0;
   let elapsed = 0;
+  // The first frames compile shaders and say nothing about the device.
+  let warming = 120;
 
   const draw = (delta: number) => {
     const still = motion.matches;
@@ -65,13 +72,19 @@ export function createStage(
     pointer.y += (target.y - pointer.y) * ease;
     if (!still) time += delta;
     handlers.frame({ delta, time, pointer: still ? { x: 0, y: 0 } : pointer, still });
-    if (handlers.render) handlers.render();
-    else renderer.render(scene, camera);
+    const { finish } = handlers;
+    if (!finish) {
+      renderer.render(scene, camera);
+      return;
+    }
+    if (handlers.render) handlers.render(finish);
+    else finish.draw(scene);
+    finish.develop(time);
   };
 
   // If a second of frames runs below about 40 fps, draw less.
   const pace = (ms: number) => {
-    if (ms > 250 || quality <= 0.4) return;
+    if (warming-- > 0 || ms > 250 || quality <= 0.4) return;
     frames++;
     elapsed += ms;
     if (elapsed < 1000) return;
@@ -80,6 +93,7 @@ export function createStage(
     if (!slow) return;
     quality *= 0.75;
     handlers.lighten?.(quality);
+    handlers.finish?.lighten(quality);
     resize();
   };
 
@@ -102,8 +116,9 @@ export function createStage(
   const resize = () => {
     const width = Math.max(1, canvas.clientWidth);
     const height = Math.max(1, canvas.clientHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, width < 700 ? 1.5 : 1.75) * quality);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5) * quality);
     renderer.setSize(width, height, false);
+    handlers.finish?.resize();
     camera.aspect = width / height;
     handlers.resize?.(camera.aspect, width, height);
     camera.updateProjectionMatrix();
@@ -145,6 +160,7 @@ export function createStage(
       window.removeEventListener('scroll', onScroll);
       motion.removeEventListener('change', sync);
       handlers.dispose?.();
+      handlers.finish?.dispose();
       renderer.dispose();
     }
   };

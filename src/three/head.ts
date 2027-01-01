@@ -1,7 +1,9 @@
 import {
+  BoxGeometry,
   BufferGeometry,
   CatmullRomCurve3,
   Color,
+  CylinderGeometry,
   DoubleSide,
   ExtrudeGeometry,
   Float32BufferAttribute,
@@ -13,11 +15,13 @@ import {
   MeshStandardMaterial,
   Shape,
   ShaderMaterial,
+  SphereGeometry,
   TubeGeometry,
   Vector2,
   Vector3
 } from 'three';
 import { longHairVertex, type LongCut } from './longhair';
+import { detail, maps, reliefFragment, reliefVertex } from './surfaces';
 
 /*
  * A barber's mannequin, sculpted from a distance field, with real strands for
@@ -34,6 +38,8 @@ const smin = (a: number, b: number, k: number) => {
   const h = Math.max(k - Math.abs(a - b), 0) / k;
   return Math.min(a, b) - h * h * k * 0.25;
 };
+/** The reverse of `smin`: the first shape with the second carved out of it. */
+const carve = (a: number, b: number, k: number) => -smin(-a, b, k);
 const ellipsoid = (x: number, y: number, z: number, rx: number, ry: number, rz: number) => {
   const k0 = Math.hypot(x / rx, y / ry, z / rz);
   const k1 = Math.hypot(x / (rx * rx), y / (ry * ry), z / (rz * rz));
@@ -72,10 +78,33 @@ function bust(px: number, y: number, z: number, f: Build) {
   d = smin(d, ellipsoid(x - f.nostril * 1.4, y + 0.19, z - 0.89, f.nostril, 0.05, 0.07), 0.05);
   d = smin(d, ellipsoid(x, y + 0.435, z - 0.8, f.lips[0], f.lips[1], f.lips[4]), 0.05);
   d = smin(d, ellipsoid(x, y + 0.5, z - 0.79, f.lips[2], f.lips[3], f.lips[4] + 0.005), 0.04);
-  d = smin(d, ellipsoid(x - 0.75, y + 0.02, z + 0.06, 0.065, 0.19, 0.12), 0.06);
+  // Closed eyes under the glasses, each with a lid line.
+  if (z > 0.4 && y > -0.1 && y < 0.3) {
+    d = smin(d, ellipsoid(x - 0.25, y - 0.09, z - 0.66, 0.125, 0.075, 0.085), 0.04);
+    const lid = y - 0.06 + 0.9 * (x - 0.25) ** 2 * -1;
+    d += 0.012 * Math.exp(-((lid / 0.011) ** 2)) * smooth(0.13, 0.08, Math.abs(x - 0.25));
+  }
+  // Nostrils, the groove above the lip and the line between the lips.
+  if (z > 0.5 && y < -0.1 && y > -0.62) {
+    d = carve(d, ellipsoid(x - f.nostril * 1.15, y + 0.25, z - 0.92, f.nostril * 0.42, 0.03, 0.045), 0.03);
+    d += 0.008 * Math.exp(-((x / 0.028) ** 2)) * smooth(-0.4, -0.36, y) * smooth(-0.26, -0.3, y);
+    const mouth = y + 0.468 - 0.25 * x * x;
+    d += 0.02 * Math.exp(-((mouth / 0.014) ** 2)) * smooth(f.lips[0] + 0.02, f.lips[0] - 0.05, x);
+  }
+  d = smin(d, ellipsoid(x - 0.75, y + 0.02, z + 0.06, 0.075, 0.2, 0.125), 0.05);
+  // The bowl of the ear and the fold above it.
+  if (x > 0.6) {
+    d = carve(d, ellipsoid(x - 0.835, y + 0.045, z + 0.02, 0.05, 0.075, 0.05), 0.025);
+    d = carve(d, ellipsoid(x - 0.835, y - 0.085, z + 0.07, 0.03, 0.045, 0.055), 0.03);
+  }
   d = smin(d, capsule(x, y, z, [0, -0.5, -0.16], [0, -1.6, -0.22], f.neck[0], f.neck[1]), 0.14);
   // The salon cape.
   d = smin(d, ellipsoid(x, y + 2.18, z + 0.16, f.shoulders, 0.72, 0.82), 0.16);
+  // It hangs in folds from the collar.
+  if (y < -1.4) {
+    const a = Math.atan2(x, z + 0.16);
+    d += (0.013 * Math.sin(a * 6 + Math.sin(a * 2.3) * 1.5 + y) + 0.004 * Math.sin(a * 15 + y * 3)) * smooth(-1.42, -1.95, y);
+  }
   d = smin(d, capsule(x, y, z, [0, -1.36, -0.2], [0, -1.44, -0.2], f.neck[0] + 0.07, f.neck[1] + 0.06), 0.06);
   return d;
 }
@@ -140,11 +169,13 @@ const lipsAt = (p: Vector3) =>
 
 function sculpt(figure: Figure) {
   const f = SHAPES[figure];
-  const rows = 240;
-  const columns = 168;
+  const fine = window.innerWidth >= 768;
+  const rows = fine ? 340 : 260;
+  const columns = fine ? 250 : 190;
   const positions: number[] = [];
   const normals: number[] = [];
   const marks: number[] = [];
+  const shelter: number[] = [];
   const index: number[] = [];
   const point = new Vector3();
   for (let r = 0; r <= rows; r++) {
@@ -154,7 +185,9 @@ function sculpt(figure: Figure) {
     const pitch = (1 - fan) * (Math.PI / 2 - 0.001) - fan * 0.5;
     const drop = Math.max(0, (v - 0.68) / 0.32);
     for (let c = 0; c <= columns; c++) {
-      const a = (c / columns) * Math.PI * 2;
+      // More columns where the face is.
+      const turn = (c / columns) * Math.PI * 2;
+      const a = turn - 0.42 * Math.sin(turn);
       const flat = Math.cos(pitch);
       const dir = [Math.sin(a) * flat, Math.sin(pitch), Math.cos(a) * flat];
       const oy = CENTRE.y - drop * 2;
@@ -163,6 +196,13 @@ function sculpt(figure: Figure) {
       const n = normalAt(point, f);
       positions.push(point.x, point.y, point.z);
       normals.push(n.x, n.y, n.z);
+      // How closed in the surface is here: light fades in creases and under the chin.
+      let shut = 0;
+      for (let k = 1; k <= 4; k++) {
+        const h = 0.022 * k * k;
+        shut += Math.max(0, h - bust(point.x + n.x * h, point.y + n.y * h, point.z + n.z * h, f)) / h / 2 ** (k * 0.5);
+      }
+      shelter.push(Math.max(0.15, 1 - shut * 0.62));
       const cape = smooth(-1.25, -1.33, point.y);
       marks.push(cape > 0 ? 0 : scalpAt(point), cape > 0 ? 0 : figure === 'man' ? beardAt(point) : lipsAt(point), cape);
       if (r < rows && c < columns) {
@@ -175,6 +215,7 @@ function sculpt(figure: Figure) {
   geometry.setAttribute('position', new Float32BufferAttribute(positions, 3));
   geometry.setAttribute('normal', new Float32BufferAttribute(normals, 3));
   geometry.setAttribute('aMarks', new Float32BufferAttribute(marks, 3));
+  geometry.setAttribute('aShelter', new Float32BufferAttribute(shelter, 1));
   geometry.setIndex(index);
   return geometry;
 }
@@ -393,12 +434,32 @@ const hairFragment = /* glsl */ `
     color += (tint * 2.2 + vec3(0.12)) * lobe(normalize(t + eye * (0.06 + jitter)), h, 90.0) * mix(0.1, 0.9, uGloss) * wrap * (1.0 - 0.75 * vBeard);
     float rim = pow(1.0 - max(0.0, dot(n, eye)), 3.0);
     color += (tint + 0.04) * rim * 0.5;
+    // Wet-look strands catch the cool light from behind.
+    vec3 back = normalize(vec3(-0.85, 0.35, -0.4));
+    color += vec3(0.5, 0.72, 0.8) * pow(max(0.0, dot(n, back)), 2.0) * lobe(t, normalize(back + eye), 30.0) * (0.25 + 0.6 * uGloss) * (0.4 + vTone);
     gl_FragColor = vec4(color * vShade, 1.0);
     #include <colorspace_fragment>
   }
 `;
 
 // --- Accessories ----------------------------------------------------------
+
+/** Hinges, their screws and the nose pads. */
+function addFittings(group: Group, steel: MeshStandardMaterial, x: number, y: number, z: number) {
+  const pad = new MeshPhysicalMaterial({ color: '#d9c8b8', roughness: 0.3, clearcoat: 1, transparent: true, opacity: 0.75 });
+  for (const side of [1, -1]) {
+    const hinge = new Mesh(new BoxGeometry(0.035, 0.045, 0.05), steel);
+    hinge.position.set(side * x, y, z);
+    hinge.rotation.y = side * 0.5;
+    const screw = new Mesh(new CylinderGeometry(0.009, 0.009, 0.056, 12), steel);
+    screw.position.copy(hinge.position);
+    const rest = new Mesh(new SphereGeometry(0.03, 16, 12), pad);
+    rest.scale.set(0.45, 1.2, 0.8);
+    rest.position.set(side * 0.098, 0.03, 0.9);
+    rest.rotation.z = side * 0.35;
+    group.add(hinge, screw, rest);
+  }
+}
 
 /** Aviators, sitting on the nose with arms back to the ears. */
 function createAviators(steel: MeshStandardMaterial) {
@@ -429,6 +490,7 @@ function createAviators(steel: MeshStandardMaterial) {
     ]);
     group.add(new Mesh(new TubeGeometry(arm, 50, 0.012, 8), steel));
   }
+  addFittings(group, steel, 0.47, 0.19, 0.835);
   for (const [y, arc] of [[0.205, 0.005], [0.14, 0.03]]) {
     const bar = new CatmullRomCurve3([new Vector3(-0.1, y, 0.925), new Vector3(0, y + arc, 0.95), new Vector3(0.1, y, 0.925)]);
     group.add(new Mesh(new TubeGeometry(bar, 20, 0.012, 8), steel));
@@ -443,7 +505,7 @@ function createCatEyes(steel: MeshStandardMaterial) {
   outline.bezierCurveTo(-0.13, 0.165, 0.12, 0.165, 0.275, 0.19);
   outline.bezierCurveTo(0.285, 0.02, 0.23, -0.2, 0.04, -0.215);
   outline.bezierCurveTo(-0.15, -0.22, -0.22, -0.03, -0.185, 0.09);
-  const frame = new MeshPhysicalMaterial({ color: '#120709', roughness: 0.25, clearcoat: 0.6, envMapIntensity: 0.45 });
+  const frame = detail(new MeshPhysicalMaterial({ color: '#120709', roughness: 0.25, clearcoat: 0.8, envMapIntensity: 0.6 }), { map: 'skin', scale: 3, bump: 0.05, rough: 0.2 });
   const lens = new MeshPhysicalMaterial({ color: '#1c0a0e', roughness: 0.06, metalness: 0.3, clearcoat: 1, envMapIntensity: 0.9 });
   const rim = outline.getPoints(18).slice(0, -1).map((p: Vector2) => new Vector3(p.x, p.y, 0.008));
   const rimGeometry = new TubeGeometry(new CatmullRomCurve3(rim, true), 110, 0.022, 10, true);
@@ -461,6 +523,7 @@ function createCatEyes(steel: MeshStandardMaterial) {
     ]);
     group.add(new Mesh(new TubeGeometry(arm, 40, 0.014, 8), steel));
   }
+  addFittings(group, steel, 0.5, 0.25, 0.8);
   const bar = new CatmullRomCurve3([new Vector3(-0.1, 0.15, 0.9), new Vector3(0, 0.18, 0.925), new Vector3(0.1, 0.15, 0.9)]);
   group.add(new Mesh(new TubeGeometry(bar, 20, 0.018, 8), frame));
   return group;
@@ -480,26 +543,75 @@ export function createHead<F extends Figure>(figure: F, scalp: number, steel: Me
     rootCache.set(figure + scalp, roots);
   }
 
-  const shadow = { uHair: { value: new Color('#140c09') }, uScalp: { value: 0.9 }, uJaw: { value: 0.5 }, uFade: { value: 0 }, uCape: { value: new Color('#0b3b41') }, uLip: { value: new Color('#8e2f2c') }, uHer: { value: isMan ? 0 : 1 } };
-  const skin = new MeshStandardMaterial({ color: isMan ? '#8f5636' : '#a86a48', roughness: isMan ? 0.6 : 0.5, envMapIntensity: 0.32 });
+  const shadow = { uHair: { value: new Color('#140c09') }, uScalp: { value: 0.9 }, uJaw: { value: 0.5 }, uFade: { value: 0 }, uCape: { value: new Color('#0b3b41') }, uLip: { value: new Color('#8e2f2c') }, uHer: { value: isMan ? 0 : 1 }, uPores: { value: maps.skin() }, uCloth: { value: maps.cloth() }, uDrops: { value: maps.drops() } };
+  const skin = new MeshPhysicalMaterial({ clearcoat: 1, color: isMan ? '#8a5740' : '#a36c52', roughness: isMan ? 0.6 : 0.5, envMapIntensity: 0.32 });
   skin.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, shadow);
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute vec3 aMarks;\nvarying vec3 vMarks;\nvarying float vHeight;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvMarks = aMarks;\nvHeight = position.y;');
+      .replace('#include <common>', '#include <common>\nattribute vec3 aMarks;\nattribute float aShelter;\nvarying vec3 vMarks;\nvarying float vShelter;\n' + reliefVertex)
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvMarks = aMarks;\nvShelter = aShelter;\nvSpot = position;\nvFacing = normal;');
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vMarks;\nvarying float vHeight;\nuniform vec3 uHair, uCape, uLip;\nuniform float uScalp, uJaw, uFade, uHer;')
+      .replace('#include <common>', '#include <common>\nvarying vec3 vMarks;\nvarying float vShelter;\nuniform sampler2D uPores, uCloth, uDrops;\nuniform vec3 uHair, uCape, uLip;\nuniform float uScalp, uJaw, uFade, uHer;\n' + reliefFragment)
       .replace(
         '#include <color_fragment>',
         `#include <color_fragment>
+        float cape = vMarks.z;
+        vec3 facing = normalize(vFacing);
+        vec4 pores = relief(uPores, vSpot * 2.6, facing);
+        vec4 weave = relief(uCloth, vSpot * 2.4, facing);
+        vec4 beads = relief(uDrops, vSpot * 1.15, facing) * cape;
+        float water = smoothstep(0.02, 0.2, beads.w);
+        float blotch = texture2D(uPores, vSpot.xy * 0.45 + vSpot.z * 0.2).a - 0.5;
+        // Blood shows at the nose, cheeks and ears.
+        float flush = exp(-pow(length((vec3(abs(vSpot.x), vSpot.yz) - vec3(0.36, -0.14, 0.72)) / vec3(0.24, 0.2, 0.4)), 2.0))
+          + 0.8 * exp(-pow(length((vSpot - vec3(0.0, -0.16, 1.0)) / vec3(0.12, 0.12, 0.2)), 2.0))
+          + 0.8 * smoothstep(0.74, 0.82, abs(vSpot.x)) * step(-0.3, vSpot.y);
+        diffuseColor.rgb *= 1.0 + 0.16 * blotch + 0.14 * (pores.w - 0.6);
+        diffuseColor.rgb *= mix(vec3(1.0), vec3(1.08, 0.9, 0.88), min(1.0, flush) * 0.8);
         // Cropped sides let more skin through towards the ears: a fade.
-        float fade = mix(1.0, smoothstep(-0.25, 0.65, vHeight), uFade);
+        float fade = mix(1.0, smoothstep(-0.25, 0.65, vSpot.y), uFade);
         diffuseColor.rgb = mix(diffuseColor.rgb, uHair, vMarks.x * uScalp * fade);
         diffuseColor.rgb = mix(diffuseColor.rgb, mix(uHair, uLip, uHer), vMarks.y * mix(uJaw, 0.85, uHer));
-        diffuseColor.rgb = mix(diffuseColor.rgb, uCape, vMarks.z);`
+        diffuseColor.rgb = mix(diffuseColor.rgb, uCape * (0.82 + 0.3 * weave.w), cape);
+        float lip = vMarks.y * uHer;`
+      )
+      .replace(
+        '#include <roughnessmap_fragment>',
+        `#include <roughnessmap_fragment>
+        roughnessFactor = mix(roughnessFactor + (0.6 - pores.w) * 0.25 - 0.1 * lip, 0.62 - 0.15 * weave.w, cape);`
+      )
+      .replace(
+        '#include <normal_fragment_maps>',
+        `#include <normal_fragment_maps>
+        normal = tilt(normal, mix(pores.xyz * 0.3, weave.xyz * 0.3 * (1.0 - water) + beads.xyz * 0.5, cape));`
+      )
+      .replace('#include <clearcoat_normal_fragment_maps>', 'clearcoatNormal = tilt(clearcoatNormal, beads.xyz * 0.9 + pores.xyz * 0.12 * (1.0 - cape));')
+      .replace(
+        '#include <lights_physical_fragment>',
+        `#include <lights_physical_fragment>
+        // Skin has a little natural oil, lipstick shines, and the cape is rained on.
+        float oil = 0.1 + 0.2 * min(1.0, flush);
+        material.clearcoat = mix(mix(oil, 0.3, lip), mix(0.55, 1.0, water), cape) * vShelter;
+        material.clearcoatRoughness = mix(mix(0.42, 0.28, lip), mix(0.24, 0.04, water), cape);`
+      )
+      .replace(
+        '#include <lights_fragment_end>',
+        `#include <lights_fragment_end>
+        // Light travels a little way under skin, so the edge of a shadow glows red.
+        float facingSun = dot(normal, directionalLights[0].direction);
+        float band = smoothstep(-0.45, 0.05, facingSun) * smoothstep(0.5, 0.05, facingSun);
+        reflectedLight.directDiffuse += diffuseColor.rgb * vec3(0.24, 0.05, 0.03) * band * (1.0 - cape) * vShelter;`
+      )
+      .replace(
+        '#include <aomap_fragment>',
+        `reflectedLight.indirectDiffuse *= vShelter;
+        reflectedLight.directDiffuse *= mix(1.0, vShelter, 0.45);
+        reflectedLight.indirectSpecular *= vShelter * vShelter;
+        clearcoatSpecularIndirect *= vShelter;`
       );
   };
   const body = new Mesh(bustGeometry, skin);
+  body.castShadow = body.receiveShadow = true;
 
   // Long strands turn more, so they need more joints.
   const segments = isMan ? 12 : 22;
@@ -534,6 +646,7 @@ export function createHead<F extends Figure>(figure: F, scalp: number, steel: Me
 
   const group = new Group();
   const glasses = isMan ? createAviators(steel) : createCatEyes(steel);
+  glasses.traverse((part) => (part.castShadow = true));
   group.add(body, hair, glasses);
 
   return {

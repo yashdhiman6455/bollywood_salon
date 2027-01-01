@@ -11,7 +11,8 @@ const names: Record<string, string> = {
   portfolio: 'Our work',
   about: 'About us',
   team: 'The team',
-  booking: 'Book your chair'
+  booking: 'Book your chair',
+  contact: 'Contact'
 };
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));

@@ -54,7 +54,7 @@ export function createDust(count: number, target: BufferGeometry) {
   geometry.setAttribute('position', new Float32BufferAttribute(position, 3));
   geometry.setAttribute('aHome', new Float32BufferAttribute(home, 3));
   geometry.setAttribute('aSeed', new Float32BufferAttribute(seed, 4));
-  const uniforms = { uTime: { value: 0 }, uForm: { value: 0 }, uFade: { value: 0 }, uDust: { value: new Color('#dfe9e7') } };
+  const uniforms = { uTime: { value: 0 }, uForm: { value: 0 }, uFade: { value: 0 }, uDust: { value: new Color('#dfe9e7').multiplyScalar(1.5) } };
   const material = new ShaderMaterial({ vertexShader: dustVertex, fragmentShader: dustFragment, uniforms, transparent: true, depthWrite: false });
   const points = new Points(geometry, material);
   points.frustumCulled = false;

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { X } from 'lucide-react';
 import { salonInfo, services } from '../data/salon';
+import { ContactLinks, whatsappLink } from './ContactLinks';
 import { Logo } from './Logo';
 import { Tilt } from './Tilt';
 
@@ -35,7 +36,7 @@ export function Booking({ service, onService, look, onClearLook }: BookingProps)
   ]
     .filter(Boolean)
     .join('\n');
-  const whatsapp = `https://wa.me/${salonInfo.phone.replace(/\D/g, '')}?text=${encodeURIComponent(message)}`;
+  const whatsapp = whatsappLink(message);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -114,12 +115,10 @@ export function Booking({ service, onService, look, onClearLook }: BookingProps)
             </div>
           </form>
 
-          <p className="mt-8 text-soft">
-            Rather talk? Call{' '}
-            <a className="font-semibold text-accent underline-offset-4 hover:underline" href={`tel:${salonInfo.phone.replace(/\s/g, '')}`}>
-              {salonInfo.phone}
-            </a>
-          </p>
+          <div className="mt-10">
+            <p className="mb-4 text-soft">Rather talk to us?</p>
+            <ContactLinks button="border-2 border-current text-ink hover:text-accent" />
+          </div>
         </div>
 
         <Tilt max={16} className="mx-auto w-full max-w-[25rem] lg:mt-10">

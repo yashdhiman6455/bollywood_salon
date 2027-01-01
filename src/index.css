@@ -103,3 +103,13 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* The loader's scissors open and close as they cut. */
+.snip { animation: snip 0.34s ease-in-out infinite alternate; }
+@keyframes snip {
+  from { rotate: -14deg; scale: 1 0.8; }
+  to { rotate: 14deg; scale: 1 1.1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .snip { animation: none; }
+}

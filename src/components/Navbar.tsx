@@ -8,7 +8,8 @@ const links = [
   { href: '#services', label: 'Services' },
   { href: '#look', label: 'Try a look' },
   { href: '#portfolio', label: 'Our work' },
-  { href: '#team', label: 'Team' }
+  { href: '#team', label: 'Team' },
+  { href: '#contact', label: 'Contact' }
 ];
 
 interface NavbarProps {

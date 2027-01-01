@@ -11,6 +11,8 @@ import {
   InstancedMesh,
   LatheGeometry,
   Mesh,
+  MeshBasicMaterial,
+  MeshPhysicalMaterial,
   MeshStandardMaterial,
   Object3D,
   PMREMGenerator,
@@ -24,12 +26,20 @@ import {
   Vector3,
   type WebGLRenderer
 } from 'three';
+import { detail } from './surfaces';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 /** Soft studio reflections, so the steel reads as metal. */
 export function lightStudio(scene: Scene, renderer: WebGLRenderer) {
   const generator = new PMREMGenerator(renderer);
   const room = new RoomEnvironment();
+  // Tall strip lights draw long clean highlights on wet and polished surfaces.
+  for (const [x, z, color, power] of [[-4.2, 2.5, '#bfe9f2', 7], [4.4, 1.5, '#ffe6d2', 5], [0.5, -5, '#f0623a', 4]] as const) {
+    const strip = new Mesh(new BoxGeometry(0.35, 4.2, 0.35), new MeshBasicMaterial());
+    strip.material.color.set(color).multiplyScalar(power);
+    strip.position.set(x, 2.6, z);
+    room.add(strip);
+  }
   const target = generator.fromScene(room, 0.04);
   scene.environment = target.texture;
   room.dispose();
@@ -38,7 +48,19 @@ export function lightStudio(scene: Scene, renderer: WebGLRenderer) {
 }
 
 export const steelMaterial = () =>
-  new MeshStandardMaterial({ color: '#dfe6e8', metalness: 1, roughness: 0.2, envMapIntensity: 1.15 });
+  detail(new MeshStandardMaterial({ color: '#b4bcbf', metalness: 1, roughness: 0.17, envMapIntensity: 0.6 }), {
+    map: 'brushed', scale: 1.3, bump: 0.05, rough: 0.16, wet: 0.35
+  });
+
+/** Something that shines by its own light. Above 1 it also glows on camera. */
+const lamp = (color: string) => new MeshStandardMaterial({ color: '#0a0a0a', roughness: 0.4, emissive: color, emissiveIntensity: 2 });
+
+/** Lets every solid part of a model cast and catch shadows. */
+export function shade(root: Object3D) {
+  root.traverse((node) => {
+    if (node instanceof Mesh) node.castShadow = node.receiveShadow = true;
+  });
+}
 
 /** Barber scissors pointing left, pivot at the origin. */
 export function createScissors(steel: MeshStandardMaterial) {
@@ -83,8 +105,24 @@ export function createScissors(steel: MeshStandardMaterial) {
   const lower = half(-1);
   const screw = new Mesh(new CylinderGeometry(0.045, 0.045, 0.1, 32), steel);
   screw.rotation.x = Math.PI / 2;
+  // Slotted tension screw, washer, finger rest and the rubber stop between the rings.
+  const slot = new Mesh(new BoxGeometry(0.062, 0.012, 0.01), plastic('#0c2428'));
+  slot.position.z = 0.049;
+  slot.rotation.z = 0.6;
+  const washer = new Mesh(new TorusGeometry(0.056, 0.011, 12, 40), steel);
+  washer.position.z = 0.04;
+  const tang = new Mesh(
+    new TubeGeometry(new CatmullRomCurve3([new Vector3(1.25, 0.24, 0.011), new Vector3(1.38, 0.27, 0.011), new Vector3(1.47, 0.2, 0.011), new Vector3(1.5, 0.09, 0.011)]), 24, 0.024, 12),
+    steel
+  );
+  const tip = new Mesh(new SphereGeometry(0.03, 16, 12), steel);
+  tip.position.set(1.5, 0.09, 0.011);
+  upper.add(tang, tip);
+  const stop = new Mesh(new CapsuleGeometry(0.03, 0.03, 8, 16), plastic('#f0623a'));
+  stop.position.set(0.93, 0.09, 0.011);
+  lower.add(stop);
   const group = new Group();
-  group.add(upper, lower, screw);
+  group.add(upper, lower, screw, slot, washer);
   return {
     group,
     /** 0 is shut, 1 is wide open. */
@@ -96,7 +134,9 @@ export function createScissors(steel: MeshStandardMaterial) {
 }
 
 const plastic = (color: string, roughness = 0.35) =>
-  new MeshStandardMaterial({ color, roughness, metalness: 0, envMapIntensity: 0.8 });
+  detail(new MeshPhysicalMaterial({ color, roughness, metalness: 0, clearcoat: 0.85, clearcoatRoughness: 0.1, envMapIntensity: 0.8 }), {
+    map: 'skin', scale: 2.2, bump: 0.07, rough: 0.2, wet: 1
+  });
 
 const turned = (profile: [number, number][], material: MeshStandardMaterial, smooth = false) => {
   const points = profile.map(([r, y]) => new Vector2(r, y));
@@ -124,7 +164,29 @@ export function createDryer(steel: MeshStandardMaterial) {
     body.add(grille);
   }
   body.rotation.z = Math.PI / 2;
-  const handle = new Mesh(new CapsuleGeometry(0.135, 0.72, 12, 32), shell);
+  // The heating coil deep in the nozzle, cooling fins and a seam round the barrel.
+  const coil = lamp('#ff5a1f');
+  for (const [r, y] of [[0.15, 0.9], [0.1, 0.86], [0.05, 0.84]]) {
+    const turn = new Mesh(new TorusGeometry(r, 0.013, 10, 48), coil);
+    turn.rotation.x = Math.PI / 2;
+    turn.scale.y = 0.62;
+    turn.position.y = y;
+    body.add(turn);
+  }
+  for (let i = 0; i < 5; i++) {
+    const fin = new Mesh(new TorusGeometry(0.386 - Math.abs(i - 2) * 0.004, 0.009, 8, 64), dark);
+    fin.rotation.x = Math.PI / 2;
+    fin.position.y = -0.38 + i * 0.055;
+    body.add(fin);
+  }
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    const spoke = new Mesh(new BoxGeometry(0.2, 0.012, 0.014), dark);
+    spoke.position.set(Math.cos(a) * 0.12, -0.622, Math.sin(a) * 0.12);
+    spoke.rotation.y = -a;
+    body.add(spoke);
+  }
+  const handle = new Mesh(new CapsuleGeometry(0.135, 0.72, 20, 48), shell);
   handle.scale.z = 0.8;
   handle.position.set(0.2, -0.68, 0);
   handle.rotation.z = 0.2;
@@ -139,8 +201,21 @@ export function createDryer(steel: MeshStandardMaterial) {
     dark
   );
   const group = new Group();
-  group.add(body, handle, button, cable);
-  return group;
+  const light = new Mesh(new SphereGeometry(0.018, 12, 10), lamp('#8fe6ff'));
+  light.position.set(0.085, -0.43, 0.06);
+  group.add(body, handle, button, cable, light);
+  for (let i = 0; i < 6; i++) {
+    const rib = new Mesh(new TorusGeometry(0.135, 0.008, 8, 40), dark);
+    rib.rotation.set(Math.PI / 2, 0.2, 0);
+    rib.scale.y = 0.8;
+    rib.position.set(0.255 + i * 0.0085, -0.82 - i * 0.042, 0);
+    group.add(rib);
+  }
+  return {
+    group,
+    /** 0 is off, 1 is red hot. */
+    heat: (amount: number) => (coil.emissiveIntensity = 1.2 + amount * 7)
+  };
 }
 
 /** Hair clippers standing upright, blade at the top. */
@@ -157,6 +232,35 @@ export function createClippers(steel: MeshStandardMaterial) {
   slider.position.set(0, -0.02, 0.145);
   const neck = new Mesh(new BoxGeometry(0.34, 0.16, 0.16), steel);
   neck.position.y = 0.66;
+  // Status ring, grip ribs, blade lever, screws and a hanging loop.
+  const ring = lamp('#7fe3ff');
+  const halo = new Mesh(new TorusGeometry(0.203, 0.009, 10, 64), ring);
+  halo.rotation.x = Math.PI / 2;
+  halo.scale.y = 0.73;
+  halo.position.y = 0.225;
+  group.add(halo);
+  for (let i = 0; i < 8; i++) {
+    const rib = new Mesh(new TorusGeometry(0.2, 0.008, 8, 56), shell);
+    rib.rotation.x = Math.PI / 2;
+    rib.scale.y = 0.73;
+    rib.position.y = -0.2 - i * 0.045;
+    group.add(rib);
+  }
+  const lever = new Mesh(new CapsuleGeometry(0.02, 0.2, 8, 16), steel);
+  lever.position.set(0.205, 0.46, 0.02);
+  lever.rotation.z = 0.12;
+  for (const x of [-0.11, 0.11]) {
+    const screw = new Mesh(new CylinderGeometry(0.022, 0.022, 0.02, 20), steel);
+    screw.rotation.x = Math.PI / 2;
+    screw.position.set(x, 0.66, 0.085);
+    const slot = new Mesh(new BoxGeometry(0.032, 0.007, 0.006), shell);
+    slot.position.set(x, 0.66, 0.096);
+    slot.rotation.z = x * 6;
+    group.add(screw, slot);
+  }
+  const loop = new Mesh(new TorusGeometry(0.045, 0.011, 10, 32), steel);
+  loop.position.y = -0.71;
+  group.add(lever, loop);
   const blade = new Group();
   const plate = new Mesh(new BoxGeometry(0.4, 0.1, 0.05), steel);
   blade.add(plate);
@@ -171,7 +275,7 @@ export function createClippers(steel: MeshStandardMaterial) {
   guard.position.set(0, 0.755, 0.045);
   blade.position.set(0, 0.77, 0.005);
   group.add(body, band, slider, neck, blade, guard);
-  return { group, blade };
+  return { group, blade, /** 0 is standby, 1 is running. */ power: (amount: number) => (ring.emissiveIntensity = 1.6 + amount * 5) };
 }
 
 /** Open straight razor: blade up, handle down. */
@@ -201,8 +305,20 @@ export function createRazor(steel: MeshStandardMaterial) {
   pin.position.set(0.01, 0.03, 0);
   const edge = new Group();
   edge.add(blade);
+  // A hollow-ground face, and brass pins through the handle.
+  const hollow = new Mesh(new CapsuleGeometry(0.03, 0.66, 8, 20), steel);
+  hollow.scale.z = 0.35;
+  hollow.position.set(0.012, 0.62, 0.016);
+  edge.add(hollow);
+  const brass = new MeshStandardMaterial({ color: '#d9a441', metalness: 1, roughness: 0.25 });
+  const pins = [[0.14, -0.35], [0.2, -0.75], [0.12, -1.08]].map(([x, y]) => {
+    const rivet = new Mesh(new SphereGeometry(0.022, 16, 10), brass);
+    rivet.scale.z = 0.5;
+    rivet.position.set(x, y, 0.047);
+    return rivet;
+  });
   const group = new Group();
-  group.add(edge, handle, pin);
+  group.add(edge, handle, pin, ...pins);
   return { group, edge };
 }
 
@@ -254,7 +370,7 @@ function flowerGeometry(petals: number, length: number) {
 export function createGarland() {
   const count = 74;
   const petals = (color: string) =>
-    new MeshStandardMaterial({ color, vertexColors: true, roughness: 0.75, side: 2, envMapIntensity: 0.5 });
+    new MeshPhysicalMaterial({ color, vertexColors: true, roughness: 0.6, sheen: 0.25, sheenRoughness: 0.5, sheenColor: '#ff9a3c', clearcoat: 0.25, clearcoatRoughness: 0.2, side: 2, envMapIntensity: 0.5 });
   const geometry = flowerGeometry(70, 1);
   const strings = [new InstancedMesh(geometry, petals('#ee5a04'), count), new InstancedMesh(geometry, petals('#f09a08'), count)];
   const path = new CatmullRomCurve3(
@@ -296,8 +412,8 @@ export function createGarland() {
 
 /** Her wedding jewellery: gold earrings, a maang tikka and white flowers round the bun. */
 export function createBridal() {
-  const gold = new MeshStandardMaterial({ color: '#d9a441', metalness: 1, roughness: 0.24, side: 2 });
-  const ruby = new MeshStandardMaterial({ color: '#7d1020', roughness: 0.15, metalness: 0.2 });
+  const gold = detail(new MeshStandardMaterial({ color: '#e0a83e', metalness: 1, roughness: 0.2, side: 2, envMapIntensity: 1.3 }), { map: 'skin', scale: 4, bump: 0.14, rough: 0.15 });
+  const ruby = new MeshPhysicalMaterial({ color: '#9c1226', roughness: 0.08, clearcoat: 1, emissive: '#c0102c', emissiveIntensity: 0.5 });
   const group = new Group();
   const jewels = new Group();
   const bell = new LatheGeometry([[0.0, 0.1], [0.035, 0.095], [0.07, 0.05], [0.085, 0.0], [0.092, -0.015]].map(([x, y]) => new Vector2(x, y)), 24);
@@ -333,6 +449,13 @@ export function createBridal() {
   const tear = new Mesh(new SphereGeometry(0.02, 12, 10), gold);
   tear.position.set(0, end.y - 0.13, end.z + 0.02);
   jewels.add(pendant, stone, tear);
+  // A ring of gold grains round the stone.
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2;
+    const grain = new Mesh(new SphereGeometry(0.0095, 8, 6), gold);
+    grain.position.set(Math.cos(a) * 0.05, end.y - 0.05 + Math.sin(a) * 0.05, end.z + 0.038);
+    jewels.add(grain);
+  }
 
   const count = 30;
   const white = new MeshStandardMaterial({ color: '#fff8ec', vertexColors: true, roughness: 0.8, side: 2, envMapIntensity: 0.6 });
