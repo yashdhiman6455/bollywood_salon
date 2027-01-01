@@ -17,6 +17,7 @@ import {
   Vector2,
   Vector3
 } from 'three';
+import { longHairVertex, type LongCut } from './longhair';
 
 /*
  * A barber's mannequin, sculpted from a distance field, with real strands for
@@ -24,7 +25,7 @@ import {
  * into any other.
  */
 
-const SEGMENTS = 12;
+export type Figure = 'man' | 'woman';
 const CENTRE = new Vector3(0, -0.1, 0);
 
 // --- Sculpture ------------------------------------------------------------
@@ -45,32 +46,45 @@ const capsule = (x: number, y: number, z: number, a: number[], b: number[], r0: 
   return Math.hypot(p[0] - d[0] * t, p[1] - d[1] * t, p[2] - d[2] * t) - (r0 + (r1 - r0) * t);
 };
 
+/** The measurements that differ between the two busts. */
+const SHAPES = {
+  man: {
+    face: [0.55, 0.78, 0.6], jaw: [0.36, 0.19, 0.24], chin: [0.3, 0.19, 0.25, 0.76], brow: 0.1, cheek: [-0.1, 0.15],
+    nose: [0.055, 0.085, 0.98], nostril: 0.06, lips: [0.17, 0.036, 0.14, 0.042, 0.07], neck: [0.43, 0.46], shoulders: 1.55
+  },
+  woman: {
+    face: [0.53, 0.7, 0.6], jaw: [0.29, 0.17, 0.25], chin: [0.2, 0.15, 0.23, 0.71], brow: 0.065, cheek: [-0.08, 0.165],
+    nose: [0.04, 0.062, 0.94], nostril: 0.044, lips: [0.145, 0.046, 0.125, 0.058, 0.088], neck: [0.33, 0.36], shoulders: 1.34
+  }
+};
+type Build = (typeof SHAPES)[Figure];
+
 /** Signed distance to the bust. It is symmetric, so x is folded. */
-function bust(px: number, y: number, z: number) {
+function bust(px: number, y: number, z: number, f: Build) {
   const x = Math.abs(px);
   let d = ellipsoid(x, y - 0.38, z + 0.1, 0.73, 0.83, 0.9);
-  d = smin(d, ellipsoid(x, y + 0.18, z - 0.2, 0.55, 0.78, 0.6), 0.18);
-  d = smin(d, ellipsoid(x - 0.36, y + 0.5, z - 0.05, 0.19, 0.24, 0.34), 0.22);
-  d = smin(d, ellipsoid(x, y + 0.76, z - 0.5, 0.3, 0.19, 0.25), 0.2);
-  d = smin(d, capsule(x, y, z, [0, 0.27, 0.74], [0.34, 0.24, 0.6], 0.1, 0.08), 0.14);
-  d = smin(d, ellipsoid(x - 0.34, y + 0.1, z - 0.58, 0.15, 0.12, 0.14), 0.18);
-  d = smin(d, capsule(x, y, z, [0, 0.16, 0.8], [0, -0.17, 0.98], 0.055, 0.085), 0.09);
-  d = smin(d, ellipsoid(x - 0.085, y + 0.19, z - 0.89, 0.06, 0.05, 0.07), 0.05);
-  d = smin(d, ellipsoid(x, y + 0.435, z - 0.8, 0.17, 0.036, 0.07), 0.05);
-  d = smin(d, ellipsoid(x, y + 0.5, z - 0.79, 0.14, 0.042, 0.075), 0.04);
+  d = smin(d, ellipsoid(x, y + 0.18, z - 0.2, f.face[0], f.face[1], f.face[2]), 0.18);
+  d = smin(d, ellipsoid(x - f.jaw[0], y + 0.5, z - 0.05, f.jaw[1], f.jaw[2], 0.34), 0.22);
+  d = smin(d, ellipsoid(x, y + f.chin[3], z - 0.5, f.chin[0], f.chin[1], f.chin[2]), 0.2);
+  d = smin(d, capsule(x, y, z, [0, 0.27, 0.74], [0.34, 0.24, 0.6], f.brow, f.brow * 0.8), 0.14);
+  d = smin(d, ellipsoid(x - 0.34, y - f.cheek[0], z - 0.58, f.cheek[1], 0.12, 0.14), 0.18);
+  d = smin(d, capsule(x, y, z, [0, 0.16, 0.8], [0, -0.17, f.nose[2]], f.nose[0], f.nose[1]), 0.09);
+  d = smin(d, ellipsoid(x - f.nostril * 1.4, y + 0.19, z - 0.89, f.nostril, 0.05, 0.07), 0.05);
+  d = smin(d, ellipsoid(x, y + 0.435, z - 0.8, f.lips[0], f.lips[1], f.lips[4]), 0.05);
+  d = smin(d, ellipsoid(x, y + 0.5, z - 0.79, f.lips[2], f.lips[3], f.lips[4] + 0.005), 0.04);
   d = smin(d, ellipsoid(x - 0.75, y + 0.02, z + 0.06, 0.065, 0.19, 0.12), 0.06);
-  d = smin(d, capsule(x, y, z, [0, -0.5, -0.16], [0, -1.6, -0.22], 0.43, 0.46), 0.14);
-  // The barber's cape.
-  d = smin(d, ellipsoid(x, y + 2.18, z + 0.16, 1.55, 0.72, 0.82), 0.16);
-  d = smin(d, capsule(x, y, z, [0, -1.36, -0.2], [0, -1.44, -0.2], 0.5, 0.52), 0.06);
+  d = smin(d, capsule(x, y, z, [0, -0.5, -0.16], [0, -1.6, -0.22], f.neck[0], f.neck[1]), 0.14);
+  // The salon cape.
+  d = smin(d, ellipsoid(x, y + 2.18, z + 0.16, f.shoulders, 0.72, 0.82), 0.16);
+  d = smin(d, capsule(x, y, z, [0, -1.36, -0.2], [0, -1.44, -0.2], f.neck[0] + 0.07, f.neck[1] + 0.06), 0.06);
   return d;
 }
 
 /** Walks in from outside along a ray until it meets the surface. */
-function cast(ox: number, oy: number, oz: number, dx: number, dy: number, dz: number) {
+function cast(ox: number, oy: number, oz: number, dx: number, dy: number, dz: number, f: Build) {
   let t = 2.6;
   for (let i = 0; i < 48; i++) {
-    const d = bust(ox + dx * t, oy + dy * t, oz + dz * t);
+    const d = bust(ox + dx * t, oy + dy * t, oz + dz * t, f);
     if (d < 0.0008) break;
     t -= d * 0.92;
     if (t <= 0) return 0;
@@ -78,12 +92,12 @@ function cast(ox: number, oy: number, oz: number, dx: number, dy: number, dz: nu
   return t;
 }
 
-function normalAt(p: Vector3) {
+function normalAt(p: Vector3, f: Build) {
   const e = 0.004;
   return new Vector3(
-    bust(p.x + e, p.y, p.z) - bust(p.x - e, p.y, p.z),
-    bust(p.x, p.y + e, p.z) - bust(p.x, p.y - e, p.z),
-    bust(p.x, p.y, p.z + e) - bust(p.x, p.y, p.z - e)
+    bust(p.x + e, p.y, p.z, f) - bust(p.x - e, p.y, p.z, f),
+    bust(p.x, p.y + e, p.z, f) - bust(p.x, p.y - e, p.z, f),
+    bust(p.x, p.y, p.z + e, f) - bust(p.x, p.y, p.z - e, f)
   ).normalize();
 }
 
@@ -120,8 +134,13 @@ const beardAt = (p: Vector3) => {
   );
 };
 
-function sculpt() {
-  const rows = 210;
+/** Where lipstick goes on her: the two lips and nothing else. */
+const lipsAt = (p: Vector3) =>
+  p.z < 0.6 ? 0 : smooth(1.12, 0.86, Math.hypot(p.x / 0.17, (p.y + 0.468) / (0.088 - 0.1 * Math.abs(p.x))));
+
+function sculpt(figure: Figure) {
+  const f = SHAPES[figure];
+  const rows = 240;
   const columns = 168;
   const positions: number[] = [];
   const normals: number[] = [];
@@ -138,14 +157,14 @@ function sculpt() {
       const a = (c / columns) * Math.PI * 2;
       const flat = Math.cos(pitch);
       const dir = [Math.sin(a) * flat, Math.sin(pitch), Math.cos(a) * flat];
-      const oy = CENTRE.y - drop * 1.35;
-      const t = cast(0, oy, -0.12 * drop, dir[0], dir[1], dir[2]);
+      const oy = CENTRE.y - drop * 2;
+      const t = cast(0, oy, -0.12 * drop, dir[0], dir[1], dir[2], f);
       point.set(dir[0] * t, oy + dir[1] * t, -0.12 * drop + dir[2] * t);
-      const n = normalAt(point);
+      const n = normalAt(point, f);
       positions.push(point.x, point.y, point.z);
       normals.push(n.x, n.y, n.z);
       const cape = smooth(-1.25, -1.33, point.y);
-      marks.push(cape > 0 ? 0 : scalpAt(point), cape > 0 ? 0 : beardAt(point), cape);
+      marks.push(cape > 0 ? 0 : scalpAt(point), cape > 0 ? 0 : figure === 'man' ? beardAt(point) : lipsAt(point), cape);
       if (r < rows && c < columns) {
         const i = r * (columns + 1) + c;
         index.push(i, i + columns + 1, i + 1, i + 1, i + columns + 1, i + columns + 2);
@@ -175,7 +194,9 @@ interface Roots {
   kind: number[];
 }
 
-function plant(scalp: number, beard: number, brow: number): Roots {
+function plant(figure: Figure, scalp: number, beard: number, brow: number): Roots {
+  const f = SHAPES[figure];
+  const browWidth = figure === 'man' ? 0.035 : 0.017;
   const random = seeded(11);
   const out: Roots = { root: [], normal: [], kind: [] };
   const left = [scalp, beard, brow];
@@ -189,16 +210,16 @@ function plant(scalp: number, beard: number, brow: number): Roots {
     let kind = -1;
     // Skip the costly cast when nothing could grow in that direction.
     if (left[0] <= 0 && dy > 0.55) continue;
-    const t = cast(CENTRE.x, CENTRE.y, CENTRE.z, d.x, d.y, d.z);
+    const t = cast(CENTRE.x, CENTRE.y, CENTRE.z, d.x, d.y, d.z, f);
     p.copy(d).multiplyScalar(t).add(CENTRE);
     const angle = Math.atan2(Math.abs(p.x), p.z + 0.05);
     const arch = 0.305 + 0.05 * Math.sin(Math.min(1, (Math.abs(p.x) - 0.1) / 0.34) * 2.4);
-    if (Math.abs(p.x) > 0.1 && Math.abs(p.x) < 0.43 && p.z > 0.3 && Math.abs(p.y - arch) < 0.035) kind = 2;
+    if (Math.abs(p.x) > 0.1 && Math.abs(p.x) < 0.43 && p.z > 0.3 && Math.abs(p.y - arch) < browWidth) kind = 2;
     else if (random() < scalpAt(p)) kind = 0;
     else if (random() < beardAt(p)) kind = 1;
     if (kind < 0 || left[kind] <= 0) continue;
     left[kind]--;
-    const n = normalAt(p);
+    const n = normalAt(p, f);
     out.root.push(p.x, p.y, p.z);
     out.normal.push(n.x, n.y, n.z);
     out.kind.push(kind, smooth(0.42, 0.9, p.y), smooth(1.15, 0.2, angle) * smooth(0.6, 0.8, p.y));
@@ -206,8 +227,8 @@ function plant(scalp: number, beard: number, brow: number): Roots {
   return out;
 }
 
-let bustGeometry: BufferGeometry | null = null;
-const rootCache = new Map<number, Roots>();
+const bustCache = new Map<Figure, BufferGeometry>();
+const rootCache = new Map<string, Roots>();
 
 // --- Hair -----------------------------------------------------------------
 
@@ -234,6 +255,7 @@ export interface Cut {
 const base: Cut = { top: 0.3, side: 0.03, beard: 0, lift: 0.5, sweep: -0.4, part: 0, quiff: 0, droop: 0, curl: 0, mess: 0.3, gloss: 0.5 };
 
 export const CUTS = {
+  grown: { ...base, top: 0.74, side: 0.3, beard: 0.24, lift: 0.22, sweep: -0.85, part: 0.35, droop: 0.15, curl: 0.12, mess: 0.28, gloss: 0.5 },
   overgrown: { ...base, top: 1.05, side: 0.75, beard: 0.38, lift: 0.3, sweep: -0.1, part: 0.35, droop: 0.95, curl: 0.28, mess: 1, gloss: 0.2 },
   quiff: { ...base, top: 0.46, side: 0.03, lift: 0.34, sweep: -1, part: 0.3, quiff: 1, mess: 0.14, gloss: 0.7 },
   crop: { ...base, top: 0.24, side: 0.028, lift: 0.42, sweep: 0.9, part: 0.12, mess: 0.6, gloss: 0.3 },
@@ -244,10 +266,13 @@ export const CUTS = {
 
 export const BEARDS = { clean: 0, stubble: 0.03, short: 0.1, full: 0.3 };
 
-export const blendCut = (a: Cut, b: Cut, t: number): Cut => {
-  const out = { ...a };
-  for (const key of Object.keys(a) as (keyof Cut)[]) out[key] = a[key] + (b[key] - a[key]) * t;
-  return out;
+/** Any look can turn into any other look of the same kind. */
+export const blendCut = <T extends Cut | LongCut>(a: T, b: T, t: number): T => {
+  const out = { ...a } as Record<string, number>;
+  const from = a as unknown as Record<string, number>;
+  const to = b as unknown as Record<string, number>;
+  for (const key of Object.keys(from)) out[key] = from[key] + (to[key] - from[key]) * t;
+  return out as unknown as T;
 };
 
 const hairVertex = /* glsl */ `
@@ -411,41 +436,79 @@ function createAviators(steel: MeshStandardMaterial) {
   return group;
 }
 
-export function createHead(scalp: number, steel: MeshStandardMaterial) {
-  bustGeometry ??= sculpt();
-  let roots = rootCache.get(scalp);
+/** Oversized frames with an upswept corner. */
+function createCatEyes(steel: MeshStandardMaterial) {
+  const outline = new Shape();
+  outline.moveTo(-0.185, 0.09);
+  outline.bezierCurveTo(-0.13, 0.165, 0.12, 0.165, 0.275, 0.19);
+  outline.bezierCurveTo(0.285, 0.02, 0.23, -0.2, 0.04, -0.215);
+  outline.bezierCurveTo(-0.15, -0.22, -0.22, -0.03, -0.185, 0.09);
+  const frame = new MeshPhysicalMaterial({ color: '#120709', roughness: 0.25, clearcoat: 0.6, envMapIntensity: 0.45 });
+  const lens = new MeshPhysicalMaterial({ color: '#1c0a0e', roughness: 0.06, metalness: 0.3, clearcoat: 1, envMapIntensity: 0.9 });
+  const rim = outline.getPoints(18).slice(0, -1).map((p: Vector2) => new Vector3(p.x, p.y, 0.008));
+  const rimGeometry = new TubeGeometry(new CatmullRomCurve3(rim, true), 110, 0.022, 10, true);
+  const lensGeometry = new ExtrudeGeometry(outline, { depth: 0.012, bevelEnabled: false, curveSegments: 20 });
+  const group = new Group();
+  for (const side of [1, -1]) {
+    const half = new Group();
+    half.add(new Mesh(lensGeometry, lens), new Mesh(rimGeometry, frame));
+    half.position.set(side * 0.255, 0.1, 0.87);
+    half.scale.x = side;
+    half.rotation.y = side * 0.2;
+    group.add(half);
+    const arm = new CatmullRomCurve3([
+      new Vector3(side * 0.5, 0.26, 0.79), new Vector3(side * 0.65, 0.22, 0.55), new Vector3(side * 0.745, 0.18, 0.1), new Vector3(side * 0.755, 0.14, -0.1)
+    ]);
+    group.add(new Mesh(new TubeGeometry(arm, 40, 0.014, 8), steel));
+  }
+  const bar = new CatmullRomCurve3([new Vector3(-0.1, 0.15, 0.9), new Vector3(0, 0.18, 0.925), new Vector3(0.1, 0.15, 0.9)]);
+  group.add(new Mesh(new TubeGeometry(bar, 20, 0.018, 8), frame));
+  return group;
+}
+
+export function createHead<F extends Figure>(figure: F, scalp: number, steel: MeshStandardMaterial) {
+  const isMan = figure === 'man';
+  let bustGeometry = bustCache.get(figure);
+  if (!bustGeometry) {
+    bustGeometry = sculpt(figure);
+    bustCache.set(figure, bustGeometry);
+  }
+  const surface = bustGeometry;
+  let roots = rootCache.get(figure + scalp);
   if (!roots) {
-    roots = plant(scalp, Math.round(scalp * 0.42), 420);
-    rootCache.set(scalp, roots);
+    roots = plant(figure, scalp, isMan ? Math.round(scalp * 0.42) : 0, isMan ? 420 : 260);
+    rootCache.set(figure + scalp, roots);
   }
 
-  const shadow = { uHair: { value: new Color('#140c09') }, uScalp: { value: 0.9 }, uJaw: { value: 0.5 }, uFade: { value: 0 }, uCape: { value: new Color('#0b3b41') } };
-  const skin = new MeshStandardMaterial({ color: '#8f5636', roughness: 0.6, envMapIntensity: 0.32 });
+  const shadow = { uHair: { value: new Color('#140c09') }, uScalp: { value: 0.9 }, uJaw: { value: 0.5 }, uFade: { value: 0 }, uCape: { value: new Color('#0b3b41') }, uLip: { value: new Color('#8e2f2c') }, uHer: { value: isMan ? 0 : 1 } };
+  const skin = new MeshStandardMaterial({ color: isMan ? '#8f5636' : '#a86a48', roughness: isMan ? 0.6 : 0.5, envMapIntensity: 0.32 });
   skin.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, shadow);
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nattribute vec3 aMarks;\nvarying vec3 vMarks;\nvarying float vHeight;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvMarks = aMarks;\nvHeight = position.y;');
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vMarks;\nvarying float vHeight;\nuniform vec3 uHair, uCape;\nuniform float uScalp, uJaw, uFade;')
+      .replace('#include <common>', '#include <common>\nvarying vec3 vMarks;\nvarying float vHeight;\nuniform vec3 uHair, uCape, uLip;\nuniform float uScalp, uJaw, uFade, uHer;')
       .replace(
         '#include <color_fragment>',
         `#include <color_fragment>
         // Cropped sides let more skin through towards the ears: a fade.
         float fade = mix(1.0, smoothstep(-0.25, 0.65, vHeight), uFade);
         diffuseColor.rgb = mix(diffuseColor.rgb, uHair, vMarks.x * uScalp * fade);
-        diffuseColor.rgb = mix(diffuseColor.rgb, uHair, vMarks.y * uJaw);
+        diffuseColor.rgb = mix(diffuseColor.rgb, mix(uHair, uLip, uHer), vMarks.y * mix(uJaw, 0.85, uHer));
         diffuseColor.rgb = mix(diffuseColor.rgb, uCape, vMarks.z);`
       );
   };
   const body = new Mesh(bustGeometry, skin);
 
+  // Long strands turn more, so they need more joints.
+  const segments = isMan ? 12 : 22;
   const geometry = new InstancedBufferGeometry();
   const positions: number[] = [];
   const index: number[] = [];
-  for (let i = 0; i <= SEGMENTS; i++) {
-    positions.push(-1, i / SEGMENTS, 0, 1, i / SEGMENTS, 0);
-    if (i < SEGMENTS) index.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
+  for (let i = 0; i <= segments; i++) {
+    positions.push(-1, i / segments, 0, 1, i / segments, 0);
+    if (i < segments) index.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
   }
   geometry.setAttribute('position', new Float32BufferAttribute(positions, 3));
   geometry.setIndex(index);
@@ -462,24 +525,40 @@ export function createHead(scalp: number, steel: MeshStandardMaterial) {
     uTop: { value: 1 }, uSide: { value: 1 }, uBeard: { value: 0 }, uLift: { value: 0 }, uSweep: { value: 0 }, uPart: { value: 0 },
     uQuiff: { value: 0 }, uDroop: { value: 0 }, uCurl: { value: 0 }, uMess: { value: 0 }, uGloss: { value: 0.5 },
     uTime: { value: 0 }, uWind: { value: 1 }, uWidth: { value: width }, uGrow: { value: 1 }, uPointer: { value: new Vector2() },
+    uHem: { value: -1.5 }, uLayer: { value: 0 }, uWave: { value: 0 }, uVolume: { value: 0.5 }, uBang: { value: 0 }, uBun: { value: 0 },
     uRoot: { value: new Color('#150d0a') }, uTip: { value: new Color('#3a2116') }
   };
-  const material = new ShaderMaterial({ vertexShader: hairVertex, fragmentShader: hairFragment, uniforms, side: DoubleSide });
+  const material = new ShaderMaterial({ vertexShader: isMan ? hairVertex : longHairVertex, fragmentShader: hairFragment, uniforms, side: DoubleSide });
   const hair = new Mesh(geometry, material);
   hair.frustumCulled = false;
 
   const group = new Group();
-  const aviators = createAviators(steel);
-  group.add(body, hair, aviators);
+  const glasses = isMan ? createAviators(steel) : createCatEyes(steel);
+  group.add(body, hair, glasses);
 
   return {
     group,
-    aviators,
+    glasses,
     uniforms,
     cape: shadow.uCape.value,
     /** Points on the face and hair, for the dust to gather on. */
-    surface: bustGeometry,
-    setCut: (cut: Cut) => {
+    surface,
+    setCut: (look: F extends 'man' ? Cut : LongCut) => {
+      if (!isMan) {
+        const cut = look as LongCut;
+        uniforms.uHem.value = cut.hem;
+        uniforms.uLayer.value = cut.layer;
+        uniforms.uWave.value = cut.wave;
+        uniforms.uVolume.value = cut.volume;
+        uniforms.uPart.value = cut.part;
+        uniforms.uBang.value = cut.bang;
+        uniforms.uBun.value = cut.bun;
+        uniforms.uMess.value = cut.mess;
+        uniforms.uGloss.value = cut.gloss;
+        shadow.uScalp.value = 0.95;
+        return;
+      }
+      const cut = look as Cut;
       uniforms.uTop.value = cut.top;
       uniforms.uSide.value = cut.side;
       uniforms.uBeard.value = cut.beard;
@@ -511,9 +590,9 @@ export function createHead(scalp: number, steel: MeshStandardMaterial) {
       geometry.dispose();
       material.dispose();
       skin.dispose();
-      bustGeometry?.dispose();
+      surface.dispose();
     }
   };
 }
 
-export type Head = ReturnType<typeof createHead>;
+export type Head = ReturnType<typeof createHead<Figure>>;

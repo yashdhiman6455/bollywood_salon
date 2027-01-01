@@ -2,7 +2,7 @@ import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } f
 import { useRef } from 'react';
 
 const statement =
-  'Sit down, tell us what you want, or tell us you have no idea. We’ll look at your hair, your beard and your face, then get to work.';
+  'Sit down, tell us what you want, or tell us you have no idea. We’ll look at your hair, your face and your week, then get to work.';
 
 function Word({ text, index, count, progress }: { text: string; index: number; count: number; progress: MotionValue<number> }) {
   const at = (index / count) * 0.85;
@@ -41,7 +41,7 @@ export function House() {
               <div className="aspect-[4/5] overflow-hidden rounded-[1.9rem]">
                 <motion.img
                   src="photos/shop.jpg"
-                  alt="Leather barber chairs facing lit mirrors on a brick wall"
+                  alt="Styling chairs in front of round mirrors on a dark wall"
                   loading="lazy"
                   width={1500}
                   height={1000}
@@ -52,7 +52,7 @@ export function House() {
             </motion.div>
           </div>
           <div className="max-w-[28rem] space-y-6 text-xl leading-normal lg:pb-10 lg:text-2xl lg:leading-snug">
-            <p>Our products are sulphate-free and cruelty-free, so your scalp won’t itch on the way home.</p>
+            <p>Our products are sulphate-free and cruelty-free, so they’re kind to your scalp and your colour.</p>
             <p className="text-soft">Eight years in Bandra, more than 2,400 clients and three salon awards.</p>
           </div>
         </div>

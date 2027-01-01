@@ -16,6 +16,7 @@ import {
   PMREMGenerator,
   Scene,
   Shape,
+  SphereGeometry,
   SplineCurve,
   TorusGeometry,
   TubeGeometry,
@@ -289,6 +290,80 @@ export function createGarland() {
         }
         mesh.instanceMatrix.needsUpdate = true;
       });
+    }
+  };
+}
+
+/** Her wedding jewellery: gold earrings, a maang tikka and white flowers round the bun. */
+export function createBridal() {
+  const gold = new MeshStandardMaterial({ color: '#d9a441', metalness: 1, roughness: 0.24, side: 2 });
+  const ruby = new MeshStandardMaterial({ color: '#7d1020', roughness: 0.15, metalness: 0.2 });
+  const group = new Group();
+  const jewels = new Group();
+  const bell = new LatheGeometry([[0.0, 0.1], [0.035, 0.095], [0.07, 0.05], [0.085, 0.0], [0.092, -0.015]].map(([x, y]) => new Vector2(x, y)), 24);
+  const bead = new SphereGeometry(0.014, 10, 8);
+  for (const side of [1, -1]) {
+    const drop = new Group();
+    const stud = new Mesh(new SphereGeometry(0.045, 16, 12), gold);
+    const dome = new Mesh(bell, gold);
+    dome.position.y = -0.17;
+    drop.add(stud, dome);
+    for (let i = 0; i < 10; i++) {
+      const pearl = new Mesh(bead, gold);
+      const a = (i / 10) * Math.PI * 2;
+      pearl.position.set(Math.cos(a) * 0.088, -0.2, Math.sin(a) * 0.088);
+      drop.add(pearl);
+    }
+    drop.position.set(side * 0.8, -0.22, -0.02);
+    jewels.add(drop);
+  }
+  // The chain follows the parting down to the forehead.
+  const chain: Vector3[] = [];
+  for (let i = 0; i <= 8; i++) {
+    const a = 0.25 + (i / 8) * 0.95;
+    chain.push(new Vector3(0, 0.38 + 0.835 * 1.07 * Math.cos(a), -0.1 + 0.905 * 1.07 * Math.sin(a)));
+  }
+  jewels.add(new Mesh(new TubeGeometry(new CatmullRomCurve3(chain), 40, 0.011, 8), gold));
+  const end = chain[chain.length - 1];
+  const pendant = new Mesh(new SphereGeometry(0.062, 20, 14), gold);
+  pendant.scale.set(1, 1, 0.45);
+  pendant.position.set(0, end.y - 0.05, end.z + 0.015);
+  const stone = new Mesh(new SphereGeometry(0.034, 16, 12), ruby);
+  stone.position.set(0, end.y - 0.05, end.z + 0.035);
+  const tear = new Mesh(new SphereGeometry(0.02, 12, 10), gold);
+  tear.position.set(0, end.y - 0.13, end.z + 0.02);
+  jewels.add(pendant, stone, tear);
+
+  const count = 30;
+  const white = new MeshStandardMaterial({ color: '#fff8ec', vertexColors: true, roughness: 0.8, side: 2, envMapIntensity: 0.6 });
+  const flowers = new InstancedMesh(flowerGeometry(26, 1), white, count);
+  flowers.frustumCulled = false;
+  const dummy = new Object3D();
+  const ring = new Group();
+  ring.position.set(0, 1.13, -0.54);
+  ring.rotation.x = -0.6;
+  ring.add(flowers);
+  group.add(jewels, ring);
+  return {
+    group,
+    update: (amount: number) => {
+      group.visible = amount > 0.001;
+      if (!group.visible) return;
+      jewels.visible = amount > 0.25;
+      const shown = Math.min(1, Math.max(0, (amount - 0.25) / 0.5));
+      jewels.position.y = (1 - shown) * 0.25;
+      jewels.scale.setScalar(0.9 + 0.1 * shown);
+      for (let i = 0; i < count; i++) {
+        // The flowers open one after another round the bun.
+        const open = Math.min(1, Math.max(0, amount * 2.4 - 0.9 - (i / count) * 0.5));
+        const a = (i / count) * Math.PI * 2;
+        dummy.position.set(Math.cos(a) * 0.37, 0.02 * Math.sin(i * 2.1), Math.sin(a) * 0.37);
+        dummy.rotation.set(Math.sin(a) * 0.9, i * 1.7, -Math.cos(a) * 0.9);
+        dummy.scale.setScalar(0.075 * open + 0.0001);
+        dummy.updateMatrix();
+        flowers.setMatrixAt(i, dummy.matrix);
+      }
+      flowers.instanceMatrix.needsUpdate = true;
     }
   };
 }

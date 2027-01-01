@@ -9,6 +9,7 @@ import { LookBuilder } from './components/LookBuilder';
 import { Work } from './components/Work';
 import { Tools } from './components/Tools';
 import { Loader } from './components/Loader';
+import { Passage } from './components/Passage';
 import { House } from './components/House';
 import { Team } from './components/Team';
 import { Quotes } from './components/Quotes';
@@ -32,6 +33,7 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <Loader onDone={finishLoading} />
+      <Passage />
       <Navbar theme={theme} onToggleTheme={toggle} />
       <main>
         <Story onBook={setService} started={loaded} />

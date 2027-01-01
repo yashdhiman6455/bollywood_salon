@@ -100,7 +100,7 @@ const offcutFragment = /* glsl */ `
 
 /** Snips of hair that fall as the clippers pass. */
 export function createOffcuts(size: number) {
-  const count = 420;
+  const count = 170;
   const position = new Float32Array(count * 3);
   for (let i = 0; i < count; i++) {
     const a = Math.random() * Math.PI * 2;

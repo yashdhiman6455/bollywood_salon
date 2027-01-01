@@ -22,8 +22,8 @@ export function Tools() {
   return (
     <section id="tools" className="bg-[radial-gradient(ellipse_80%_60%_at_50%_62%,#14484e,#071c20_80%)] pt-24 text-ice lg:pt-32">
       <div className="wrap flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
-        <h2 className="title max-w-[8em]">Go on, touch the tools</h2>
-        <p className="max-w-[20rem] text-xl leading-snug">Tap one to hear it work. Turn your sound on.</p>
+        <h2 className="title max-w-[8em]">The tools we trust</h2>
+        <p className="max-w-[20rem] text-xl leading-snug">Tap one to see and hear it work.</p>
       </div>
       <div className="relative mt-8 h-[120vw] max-h-[44rem] lg:h-[34rem]">
         <canvas ref={canvasRef} aria-hidden className="absolute inset-0 h-full w-full" />

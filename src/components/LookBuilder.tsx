@@ -4,7 +4,20 @@ import { cn } from '../lib/utils';
 import { useScene } from '../hooks/useScene';
 import type { Look } from '../three/scenes';
 
-const styles: { id: Look['style']; name: string }[] = [
+const people: { id: Look['who']; name: string }[] = [
+  { id: 'her', name: 'Women' },
+  { id: 'him', name: 'Men' }
+];
+
+const herStyles: { id: Look['herStyle']; name: string }[] = [
+  { id: 'waves', name: 'Long waves' },
+  { id: 'lob', name: 'Sleek lob' },
+  { id: 'bob', name: 'Bob with fringe' },
+  { id: 'curls', name: 'Curls' },
+  { id: 'bun', name: 'High bun' }
+];
+
+const hisStyles: { id: Look['hisStyle']; name: string }[] = [
   { id: 'quiff', name: 'Quiff' },
   { id: 'crop', name: 'Textured crop' },
   { id: 'slick', name: 'Slick back' },
@@ -67,7 +80,7 @@ function Choice<T extends string>({ label, options, value, onChange }: ChoicePro
 }
 
 export function LookBuilder({ onBook }: LookBuilderProps) {
-  const [look, setLook] = useState<Look>({ style: 'quiff', beard: 'stubble', shade: shades[0] });
+  const [look, setLook] = useState<Look>({ who: 'her', herStyle: 'waves', hisStyle: 'quiff', beard: 'stubble', shade: shades[1] });
   const [split, setSplit] = useState(0.5);
   const lookRef = useRef(look);
   const splitRef = useRef(split);
@@ -103,9 +116,11 @@ export function LookBuilder({ onBook }: LookBuilderProps) {
     slide(steps[event.key]);
   };
 
-  const styleName = styles.find((item) => item.id === look.style)!.name;
-  const beardName = beards.find((item) => item.id === look.beard)!.name;
-  const name = `${styleName}, ${beardName.toLowerCase()}, ${look.shade.name}`;
+  const isHer = look.who === 'her';
+  const styleName = isHer
+    ? herStyles.find((item) => item.id === look.herStyle)!.name
+    : `${hisStyles.find((item) => item.id === look.hisStyle)!.name}, ${beards.find((item) => item.id === look.beard)!.name.toLowerCase()}`;
+  const name = `${styleName}, ${look.shade.name}`;
 
   return (
     <section id="look" className="overflow-hidden bg-ice text-night">
@@ -133,10 +148,10 @@ export function LookBuilder({ onBook }: LookBuilderProps) {
             aria-label={`3D preview: ${name}`}
             className={cn('absolute inset-0 h-full w-full transition-opacity duration-700', !ready && 'opacity-0')}
           />
-          <span className="pointer-events-none absolute bottom-6 left-6 text-lg font-semibold" style={{ opacity: split > 0.2 ? 1 : 0 }}>
+          <span className="pointer-events-none absolute bottom-6 left-6 rounded-full bg-night px-4 py-1 font-semibold text-ice" style={{ opacity: split > 0.2 ? 1 : 0 }}>
             Before
           </span>
-          <span className="pointer-events-none absolute bottom-6 right-6 text-lg font-semibold" style={{ opacity: split < 0.8 ? 1 : 0 }}>
+          <span className="pointer-events-none absolute bottom-6 right-6 rounded-full bg-night px-4 py-1 font-semibold text-ice" style={{ opacity: split < 0.8 ? 1 : 0 }}>
             After
           </span>
           <div className="pointer-events-none absolute inset-y-0 w-[3px] -translate-x-1/2 bg-night" style={{ left: `${split * 100}%` }}>
@@ -158,11 +173,18 @@ export function LookBuilder({ onBook }: LookBuilderProps) {
         <div className="pb-20 pt-8 lg:py-24">
           <h2 className="title max-w-[8em]">Try it before you sit down</h2>
           <p className="mt-5 max-w-[30rem] text-xl leading-snug">
-            Pick a cut, a beard and a shade. Drag the line to see him before and after.
+            Pick a style and a shade. Drag the line to compare before and after.
           </p>
           <div className="mt-8 space-y-6">
-            <Choice label="Style" options={styles} value={look.style} onChange={(style) => change({ style })} />
-            <Choice label="Beard" options={beards} value={look.beard} onChange={(beard) => change({ beard })} />
+            <Choice label="Who is it for?" options={people} value={look.who} onChange={(who) => change({ who })} />
+            {isHer ? (
+              <Choice label="Style" options={herStyles} value={look.herStyle} onChange={(herStyle) => change({ herStyle })} />
+            ) : (
+              <>
+                <Choice label="Style" options={hisStyles} value={look.hisStyle} onChange={(hisStyle) => change({ hisStyle })} />
+                <Choice label="Beard" options={beards} value={look.beard} onChange={(beard) => change({ beard })} />
+              </>
+            )}
             <fieldset>
               <legend className="mb-2.5 font-semibold">
                 Shade: <span className="font-normal">{look.shade.name}</span>
@@ -193,7 +215,7 @@ export function LookBuilder({ onBook }: LookBuilderProps) {
           </div>
           <a
             href="#booking"
-            onClick={() => onBook(name, look.shade.id === 'kajal' ? 'Haircut' : 'Hair colour')}
+            onClick={() => onBook(name, look.shade.id !== 'night' ? 'Hair colour' : isHer ? 'Women’s styling' : 'Men’s grooming')}
             className="btn-tomato mt-9"
           >
             Book this look

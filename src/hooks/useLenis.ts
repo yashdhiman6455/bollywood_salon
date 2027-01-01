@@ -1,11 +1,27 @@
 import { useEffect } from 'react';
 import Lenis from 'lenis';
 
-/** Smooth scrolling, including #links. Leaves reduced-motion visitors alone. */
+/** Height of the fixed header. */
+const HEADER = 72;
+let lenis: Lenis | null = null;
+
+/** Smooth, weighted scrolling. Leaves reduced-motion visitors alone. */
 export function useLenis() {
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const lenis = new Lenis({ autoRaf: true, anchors: { offset: -72 } });
-    return () => lenis.destroy();
+    const instance = new Lenis({ autoRaf: true });
+    lenis = instance;
+    return () => {
+      instance.destroy();
+      lenis = null;
+    };
   }, []);
+}
+
+/** Moves straight to a section, for use while the page is covered. */
+export function jumpTo(target: HTMLElement) {
+  if (lenis) {
+    lenis.resize();
+    lenis.scrollTo(target, { offset: -HEADER, immediate: true, force: true });
+  } else window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - HEADER, behavior: 'instant' });
 }

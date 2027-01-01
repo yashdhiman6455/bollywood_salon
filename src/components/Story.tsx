@@ -13,7 +13,7 @@ interface StoryProps {
 /** Background, lit centre and copy colour for the hero and each service. */
 const worlds = [
   { base: '#0b3b41', glow: '#1b6a70', text: 'text-ice' },
-  { base: '#f0623a', glow: '#ff8a62', text: 'text-night' },
+  { base: '#e7c8c1', glow: '#f8e9e5', text: 'text-night' },
   { base: '#dfe9e7', glow: '#ffffff', text: 'text-night' },
   { base: '#9cc6de', glow: '#cbe5f2', text: 'text-night' },
   { base: '#1f4f30', glow: '#3d8050', text: 'text-ice' }
@@ -25,7 +25,7 @@ const pairs = (key: 'base' | 'glow') => worlds.flatMap((world) => [world[key], w
 
 /**
  * The hero and the four services share one pinned 3D scene. Dust gathers into
- * a man who needs a haircut, then scrolling gives him one.
+ * a woman and a man, then scrolling takes them through each service.
  */
 export function Story({ onBook, started }: StoryProps) {
   const sectionRef = useRef<HTMLDivElement>(null);
@@ -64,12 +64,12 @@ export function Story({ onBook, started }: StoryProps) {
   return (
     <div id="top" ref={sectionRef} className="relative bg-petrol">
       <motion.div style={{ background }} className="sticky top-0 h-[100svh] overflow-hidden">
-        {/* A magazine masthead: he stands in front of the name. */}
+        {/* A magazine masthead: they stand in front of the name. */}
         <motion.h1 style={{ y: lift }} className="display absolute inset-x-0 top-[4.75rem] text-center text-[18.6vw] !leading-[0.8] text-ice">
           Bollywood <span className="sr-only">Salon</span>
         </motion.h1>
         <canvas ref={canvasRef} aria-hidden className="absolute inset-0 h-full w-full" />
-        {/* On phones the copy sits over his shoulders, so they fade into the colour. */}
+        {/* On phones the copy sits over their shoulders, so they fade into the colour. */}
         <motion.div aria-hidden style={{ backgroundImage: floor }} className="absolute inset-x-0 bottom-0 h-[52%] lg:hidden" />
         {/* Where you are in the services. */}
         <div
@@ -93,8 +93,8 @@ export function Story({ onBook, started }: StoryProps) {
         <section ref={panelRef} className={cn('min-h-[135svh]', worlds[0].text)}>
           <div className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden pb-8 pt-24 lg:pb-12">
             <div className="wrap mt-auto flex flex-col lg:mt-auto gap-6 !max-w-none lg:!px-8 lg:flex-row lg:items-end lg:justify-between">
-              <p className="max-w-[20rem] text-xl leading-snug lg:text-2xl">
-                Haircuts, beards, colour and groom packages for men in Bandra West, Mumbai.
+              <p className="max-w-[23rem] lg:max-w-[16rem] text-xl leading-snug lg:text-[1.375rem]">
+                Hair, colour, grooming and wedding looks for women and men in Bandra West, Mumbai.
               </p>
               <div className="flex flex-wrap gap-3">
                 <a href="#booking" className="btn-tomato">
@@ -114,7 +114,7 @@ export function Story({ onBook, started }: StoryProps) {
             return (
               <section key={service.id} className={cn('min-h-[135svh]', worlds[index + 1].text)}>
                 <div className="wrap flex min-h-[100svh] flex-col justify-end pb-10 lg:justify-center lg:pb-0">
-                  <h2 className="display max-w-[5em] text-[clamp(3rem,1.2rem+6.6vw,8rem)]">{service.title}</h2>
+                  <h2 className="display max-w-[5em] text-[clamp(2.75rem,1.2rem+5.4vw,6.5rem)]">{service.title}</h2>
                   <p className="mt-4 max-w-[26rem] text-xl leading-snug lg:mt-7 lg:text-2xl">{service.description}</p>
                   <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 lg:mt-9">
                     <a

@@ -51,10 +51,10 @@ export function Loader({ onDone }: { onDone: () => void }) {
           exit={{ clipPath: 'inset(0 0 100% 0)' }}
           initial={{ clipPath: 'inset(0 0 0% 0)' }}
           transition={{ duration: 0.7, ease: [0.7, 0, 0.16, 1] }}
-          className="fixed inset-0 z-[60] flex flex-col justify-between bg-tomato p-6 text-night sm:p-10"
+          className="fixed inset-0 z-[60] flex flex-col justify-between bg-petrol p-6 text-ice sm:p-10"
         >
           <Logo className="h-9 w-40" />
-          <p role="status" aria-label="Loading" className="display text-[clamp(7rem,26vw,24rem)] !leading-[0.75] tabular-nums">
+          <p role="status" aria-label="Loading" className="display text-[clamp(6rem,20vw,18rem)] !leading-[0.75] tabular-nums">
             {count}
           </p>
         </motion.div>

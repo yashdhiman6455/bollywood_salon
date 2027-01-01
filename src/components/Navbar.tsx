@@ -41,9 +41,9 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
         scrolled || open ? 'bg-night' : 'bg-transparent'
       )}
     >
-      <nav aria-label="Main" className="wrap flex h-[4.5rem] items-center justify-between gap-6">
+      <nav aria-label="Main" className="wrap flex h-[4.5rem] items-center justify-between gap-6 max-[339px]:gap-2">
         <a href="#top" aria-label="Bollywood Salon, back to top">
-          <Logo className="h-9 w-40" />
+          <Logo className="h-9 w-40 max-[339px]:w-28" />
         </a>
         <div className="ml-auto hidden items-center gap-8 xl:flex">
           {links.map((link) => (

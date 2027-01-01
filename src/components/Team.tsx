@@ -21,8 +21,8 @@ function sheet(bend: number) {
   return `polygon(${[...right, ...left].join(',')})`;
 }
 
-const places = ['lg:col-span-6', 'lg:col-span-4 lg:col-start-9 lg:mt-56', 'lg:col-span-5 lg:col-start-3 lg:-mt-20'];
-const shapes = ['aspect-[4/5]', 'aspect-[3/4]', 'aspect-square'];
+const places = ['lg:col-span-6', 'lg:col-span-4 lg:col-start-9 lg:mt-56', 'lg:col-span-4 lg:col-start-2 lg:-mt-20', 'lg:col-span-5 lg:col-start-8 lg:mt-10'];
+const shapes = ['aspect-[4/5]', 'aspect-[3/4]', 'aspect-[3/4]', 'aspect-square'];
 
 function Member({ index }: { index: number }) {
   const member = team[index];
@@ -68,7 +68,7 @@ export function Team() {
   return (
     <section id="team" className="overflow-hidden bg-page pb-28 text-ink lg:pb-44">
       <div className="wrap">
-        <h2 className="title">The men with the razors</h2>
+        <h2 className="title">The people behind the chairs</h2>
         <ul className="mt-14 grid gap-x-8 gap-y-20 lg:grid-cols-12">
           {team.map((member, index) => (
             <Member key={member.id} index={index} />

@@ -20,7 +20,6 @@
 
 body {
   margin: 0;
-  min-width: 320px;
   background: rgb(var(--page));
   color: rgb(var(--ink));
   font-family: 'Anek Latin Variable', system-ui, sans-serif;
