@@ -1,163 +1,102 @@
-const withUnsplash = (id: string, w = 1200) =>
-  `https://images.unsplash.com/photo-${id}?w=${w}&q=80&fit=crop&auto=format`;
-
-export type ServiceCategory = 'cut' | 'colour' | 'treatment' | 'bridal';
-
 export interface Service {
   id: string;
   title: string;
-  category: ServiceCategory;
   from: string;
   description: string;
-  image: string;
-  alt: string;
 }
 
-export interface TeamMember {
-  id: string;
-  name: string;
-  role: string;
-  specialty: string;
-  handle: string;
-  bio: string;
-  image: string;
-}
-
-export interface Testimonial {
-  id: string;
-  name: string;
-  role: string;
-  stars: number;
-  quote: string;
-  image: string;
-}
-
-export interface BookingSelection {
-  service?: string;
-}
-
+// DUMMY DATA: prices, team, reviews, photos and contact details are placeholders. Replace before launch.
 export const services: Service[] = [
   {
-    id: 'cut-style',
-    title: 'Cut & Style',
-    category: 'cut',
-    from: '£65',
-    description: 'Precision architecture for every texture, finished with a bespoke blowout and polished edge.',
-    image: withUnsplash('1517841905240-472988babdf9'),
-    alt: 'Precision haircut and styling'
+    id: 'haircut',
+    title: 'Haircut',
+    from: '₹600',
+    description: 'Fades, crops, quiffs or just a proper tidy-up. Washed, cut and styled.'
+  },
+  {
+    id: 'beard',
+    title: 'Beard & shave',
+    from: '₹350',
+    description: 'Lines cleaned up with a razor, length evened out, finished with a hot towel.'
   },
   {
     id: 'colour',
-    title: 'Colour',
-    category: 'colour',
-    from: '£120',
-    description: 'Custom tonal blending, balayage, and gloss services blended to complement your skin and style.',
-    image: withUnsplash('1544006561-8562387b2e26'),
-    alt: 'Hair colour and balayage service'
+    title: 'Hair colour',
+    from: '₹1,500',
+    description: 'Cover the grey or go for something louder. We match it to your skin first.'
   },
   {
-    id: 'treatments',
-    title: 'Treatments',
-    category: 'treatment',
-    from: '£55',
-    description: 'Deep repair and keratin rituals that restore shine, strength, and movement to stressed hair.',
-    image: withUnsplash('1560473180-0b0f8989c8c1'),
-    alt: 'Hair treatment and keratin ritual'
-  },
-  {
-    id: 'bridal',
-    title: 'Bridal',
-    category: 'bridal',
-    from: '£200',
-    description: 'Bespoke bridal hair and trial sessions designed for your wedding day editorial moment.',
-    image: withUnsplash('1534528741775-53994a69dafe'),
-    alt: 'Bridal hair styling'
+    id: 'groom',
+    title: 'Groom package',
+    from: '₹12,000',
+    description: 'Hair, beard and facial for your wedding, with a trial before the big day.'
   }
 ];
 
-export const team: TeamMember[] = [
+export const team = [
   {
-    id: 'marie',
-    name: 'Marie Laurent',
-    role: 'Creative Director',
-    specialty: 'Colour & Editorial',
-    handle: '@marie.bollywood',
-    bio: 'Former runway stylist with a signature in lived-in colour and effortless shape.',
-    image: withUnsplash('1580489944761-15a12d8c708d', 600)
+    id: 'aarav',
+    name: 'Aarav Mehta',
+    role: 'Head barber',
+    handle: '@aarav.bollywood',
+    bio: 'Skin fades and sharp partings. Ask him about the hat.',
+    image: 'photos/team-aarav.jpg'
   },
   {
-    id: 'chloe',
-    name: 'Chloe Park',
-    role: 'Senior Stylist',
-    specialty: 'Precision Cutting',
-    handle: '@chloe.bollywood',
-    bio: 'Architectural cuts and texture-led shaping for short and long hair.',
-    image: withUnsplash('1527982370561-be006772f5e2', 600)
+    id: 'rohan',
+    name: 'Rohan D’Souza',
+    role: 'Cuts and colour',
+    handle: '@rohan.bollywood',
+    bio: 'Patient with first haircuts, fearless with bleach.',
+    image: 'photos/team-rohan.jpg'
   },
   {
-    id: 'tom',
-    name: 'Tom Ashby',
-    role: 'Stylist',
-    specialty: 'Menswear & Grooming',
-    handle: '@tom.bollywood',
-    bio: 'Modern barbering and grooming with an editorial finish.',
-    image: withUnsplash('1570259508385-277c9944f1a1', 600)
+    id: 'kabir',
+    name: 'Kabir Khan',
+    role: 'Beards and shaves',
+    handle: '@kabir.bollywood',
+    bio: 'Straight razor, hot towel, steady hands.',
+    image: 'photos/team-kabir.jpg'
   }
 ];
 
-export const testimonials: Testimonial[] = [
+export const testimonials = [
   {
     id: 't1',
-    name: 'Amara Singh',
-    role: 'Editorial client',
-    stars: 5,
-    quote: 'The colour is exactly how I imagined it—soft, expensive, and completely mine.',
-    image: withUnsplash('1535713875002-d1d0cf327fda', 400)
+    name: 'Arjun Nair',
+    role: 'Skin fade',
+    quote: 'Best fade I’ve had in Bandra. It still looked sharp two weeks later.'
   },
   {
     id: 't2',
-    name: 'Luca Moretti',
-    role: 'Creative producer',
-    stars: 5,
-    quote: 'Effortless style that lasts. My hair has never felt this healthy after a blowout.',
-    image: withUnsplash('1500648767791-00dcc994a43e', 400)
+    name: 'Dev Malhotra',
+    role: 'Beard and shave',
+    quote: 'Went in looking like a castaway. My own mother asked who I was.'
   },
   {
     id: 't3',
-    name: 'Zara Khan',
-    role: 'Bride',
-    stars: 5,
-    quote: 'My wedding hair was a dream. Every pin and wave held perfectly all day.',
-    image: withUnsplash('1524504388940-b1c1722653e1', 400)
+    name: 'Imran Shaikh',
+    role: 'Groom package',
+    quote: 'They sorted me and six groomsmen in one morning. Nobody was late.'
   }
 ];
 
 export const portfolio = [
-  { id: 'p1', image: withUnsplash('1522337251118-5a8969ba140d', 900), label: 'Velvet Blowout' },
-  { id: 'p2', image: withUnsplash('1517841905240-472988babdf9', 900), label: 'Precision Cut' },
-  { id: 'p3', image: withUnsplash('1544006561-8562387b2e26', 900), label: 'Tonal Colour' },
-  { id: 'p4', image: withUnsplash('1560473180-0b0f8989c8c1', 900), label: 'Keratin Ritual' },
-  { id: 'p5', image: withUnsplash('1534528741775-53994a69dafe', 900), label: 'Bridal Updo' },
-  { id: 'p6', image: withUnsplash('1526836953706-bef1e6d1f393', 900), label: 'Gloss Finish' },
-  { id: 'p7', image: withUnsplash('1586503567195-25d4f0e0d5a6', 900), label: 'Editorial Waves' },
-  { id: 'p8', image: withUnsplash('1541089866903-7f623957008c', 900), label: 'Architectural Cut' }
+  { id: 'textured-crop', label: 'Textured crop' },
+  { id: 'side-part', label: 'Side part' },
+  { id: 'skin-fade', label: 'Skin fade' },
+  { id: 'long-curls', label: 'Long curls' },
+  { id: 'twists', label: 'Twists and taper' },
+  { id: 'beard-shape', label: 'Beard shape-up' },
+  { id: 'full-beard', label: 'Slick back, full beard' },
+  { id: 'taper', label: 'Low taper' },
+  { id: 'hot-shave', label: 'Hot towel shave' }
 ];
-
-export const beforeAfter = {
-  before: withUnsplash('1496747611176-88307946b7d0', 1200),
-  after: withUnsplash('1522337251118-5a8969ba140d', 1200)
-};
-
-export const salonInterior = withUnsplash('1606982749117-85632b206a26', 1200);
 
 export const salonInfo = {
-  name: 'Bollywood Salon',
-  hours: 'Tue – Sat: 10:00 AM – 7:00 PM',
-  address: 'Flagship Studio • Bandra West, Mumbai',
-  phone: '+91 98200 12345',
-  email: 'hello@bollywoodsalon.in'
+  hours: 'Tuesday to Saturday, 10 am to 7 pm',
+  address: 'Bandra West, Mumbai',
+  phone: '+91 00000 00000',
+  email: 'hello@bollywoodsalon.in',
+  instagram: 'https://www.instagram.com/bollywoodsalon'
 };
-
-export const marqueeItems = [
-  'CUT', 'COLOR', 'BALAYAGE', 'EXTENSIONS', 'BLOWOUT', 'TREATMENTS', 'BRIDAL', 'GLOSS', 'KERATIN'
-];

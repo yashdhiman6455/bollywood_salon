@@ -1,42 +1,49 @@
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
+import { MotionConfig } from 'framer-motion';
 import { useTheme } from './hooks/useTheme';
+import { useLenis } from './hooks/useLenis';
+import { services } from './data/salon';
 import { Navbar } from './components/Navbar';
-import { Hero } from './components/Hero';
-import { Marquee } from './components/Marquee';
-import { Services } from './components/Services';
-import { BeforeAfter } from './components/BeforeAfter';
-import { Portfolio } from './components/Portfolio';
-import { About } from './components/About';
+import { Story } from './components/Story';
+import { LookBuilder } from './components/LookBuilder';
+import { Work } from './components/Work';
+import { Tools } from './components/Tools';
+import { Loader } from './components/Loader';
+import { House } from './components/House';
 import { Team } from './components/Team';
-import { Testimonials } from './components/Testimonials';
+import { Quotes } from './components/Quotes';
 import { Booking } from './components/Booking';
 import { Footer } from './components/Footer';
 
 export default function App() {
-  const { theme, mounted } = useTheme();
+  const { theme, toggle } = useTheme();
+  const [service, setService] = useState(services[0].title);
+  const [look, setLook] = useState('');
+  const [loaded, setLoaded] = useState(false);
+  useLenis();
 
-  const scrollToBooking = useCallback(() => {
-    document.getElementById('booking')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const bookLook = useCallback((name: string, forService: string) => {
+    setLook(name);
+    setService(forService);
   }, []);
 
-  if (!mounted) return null;
-
-  document.documentElement.classList.toggle('dark', theme === 'dark');
-  document.documentElement.classList.toggle('light', theme === 'light');
+  const finishLoading = useCallback(() => setLoaded(true), []);
 
   return (
-    <div className="min-h-screen bg-cream text-ink antialiased selection:bg-gold selection:text-cream transition-colors duration-500">
-      <Navbar onBook={scrollToBooking} />
-      <Hero onBook={scrollToBooking} />
-      <Marquee />
-      <Services onBook={() => {}} onScrollToBooking={scrollToBooking} />
-      <BeforeAfter />
-      <Portfolio />
-      <About />
-      <Team />
-      <Testimonials />
-      <Booking />
+    <MotionConfig reducedMotion="user">
+      <Loader onDone={finishLoading} />
+      <Navbar theme={theme} onToggleTheme={toggle} />
+      <main>
+        <Story onBook={setService} started={loaded} />
+        <Tools />
+        <LookBuilder onBook={bookLook} />
+        <Work />
+        <House />
+        <Team />
+        <Quotes />
+        <Booking service={service} onService={setService} look={look} onClearLook={() => setLook('')} />
+      </main>
       <Footer />
-    </div>
+    </MotionConfig>
   );
 }
