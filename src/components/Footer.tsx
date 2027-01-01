@@ -1,14 +1,21 @@
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { useRef } from 'react';
 import { salonInfo } from '../data/salon';
+import { Reveal } from './Motion';
 
 export function Footer() {
+  const ref = useRef<HTMLElement>(null);
+  const still = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end end'] });
+  const rise = useTransform(scrollYProgress, [0, 1], still ? ['0%', '0%'] : ['55%', '0%']);
   return (
-    <footer id="contact" className="relative overflow-hidden border-t border-[#D4A817]/20 bg-[#0A0A0A] px-4 pb-12 pt-24 sm:px-6">
-      <div aria-hidden className="pointer-events-none absolute -bottom-16 left-1/2 -translate-x-1/2 select-none font-baskerville text-[260px] font-bold leading-none text-[#D4A817]/5 sm:text-[400px]">
+    <footer ref={ref} id="contact" className="relative overflow-hidden border-t border-[#D4A817]/20 bg-[#0A0A0A] px-4 pb-12 pt-24 sm:px-6">
+      <motion.div aria-hidden style={{ x: '-50%', y: rise }} className="pointer-events-none absolute -bottom-16 left-1/2 select-none font-display text-[260px] leading-none text-[#D4A817]/5 sm:text-[400px]">
         BS
-      </div>
+      </motion.div>
 
-      <div className="container-luxe relative z-10 grid gap-16 pb-14 md:grid-cols-4">
-        <div className="flex flex-col gap-5">
+      <div className="container-luxe relative z-10 grid gap-10 pb-14 sm:gap-16 md:grid-cols-4">
+        <Reveal className="flex flex-col gap-5">
           <div className="flex items-center gap-3">
             <svg className="h-12 w-12" viewBox="0 0 120 120" fill="none" role="img" aria-label="BS monogram">
               <rect width="120" height="120" rx="28" fill="#0A0A0A" />
@@ -25,47 +32,47 @@ export function Footer() {
                 </radialGradient>
               </defs>
             </svg>
-            <span className="font-baskerville text-xl font-bold italic text-[#FDFBD4]">BOLLYWOOD SALON</span>
+            <span className="font-display text-xl text-[#FDFBD4]">BOLLYWOOD SALON</span>
           </div>
-          <p className="text-sm text-[#FDFBD4]/70 leading-relaxed max-w-sm">
+          <p className="text-sm text-[#FDFBD4]/70 leading-relaxed max-w-md">
             Editorial hair studio in Bandra West. Where precision meets colour, and every client leaves as the main character.
           </p>
-        </div>
+        </Reveal>
 
-        <div>
-          <h4 className="mb-4 text-[11px] raleway font-semibold uppercase tracking-wider text-[#D4A817]">Services</h4>
-          <ul className="space-y-3 text-sm text-[#FDFBD4]/70">
-            <li><a href="#services" className="transition hover:text-[#FDFBD4]">Cut &amp; Style</a></li>
-            <li><a href="#services" className="transition hover:text-[#FDFBD4]">Colour</a></li>
-            <li><a href="#services" className="transition hover:text-[#FDFBD4]">Treatments</a></li>
-            <li><a href="#services" className="transition hover:text-[#FDFBD4]">Bridal</a></li>
+        <Reveal delay={0.1}>
+          <h4 className="mb-4 text-xs font-body font-semibold uppercase tracking-wider text-[#D4A817]">Services</h4>
+          <ul className="space-y-0.5 text-sm sm:space-y-3 text-[#FDFBD4]/70">
+            <li><a href="#services" className="inline-block py-3 transition hover:text-[#FDFBD4] sm:py-0">Cut &amp; Style</a></li>
+            <li><a href="#services" className="inline-block py-3 transition hover:text-[#FDFBD4] sm:py-0">Colour</a></li>
+            <li><a href="#services" className="inline-block py-3 transition hover:text-[#FDFBD4] sm:py-0">Treatments</a></li>
+            <li><a href="#services" className="inline-block py-3 transition hover:text-[#FDFBD4] sm:py-0">Bridal</a></li>
           </ul>
-        </div>
+        </Reveal>
 
-        <div>
-          <h4 className="mb-4 text-[11px] raleway font-semibold uppercase tracking-wider text-[#D4A817]">Visit</h4>
-          <ul className="space-y-3 text-sm text-[#FDFBD4]/70">
-            <li>{salonInfo.address}</li>
-            <li>{salonInfo.hours}</li>
-            <li><a href={`tel:${salonInfo.phone.replace(/\D/g, '')}`} className="text-[#D4A817] transition hover:text-[#FDFBD4]">{salonInfo.phone}</a></li>
-            <li><a href={`mailto:${salonInfo.email}`} className="text-[#D4A817] transition hover:text-[#FDFBD4]">{salonInfo.email}</a></li>
+        <Reveal delay={0.2}>
+          <h4 className="mb-4 text-xs font-body font-semibold uppercase tracking-wider text-[#D4A817]">Visit</h4>
+          <ul className="space-y-0.5 text-sm sm:space-y-3 text-[#FDFBD4]/70">
+            <li className="py-1.5 sm:py-0">{salonInfo.address}</li>
+            <li className="py-1.5 sm:py-0">{salonInfo.hours}</li>
+            <li><a href={`tel:${salonInfo.phone.replace(/\D/g, '')}`} className="inline-block py-3 text-[#D4A817] transition hover:text-[#FDFBD4] sm:py-0">{salonInfo.phone}</a></li>
+            <li><a href={`mailto:${salonInfo.email}`} className="inline-block py-3 text-[#D4A817] transition hover:text-[#FDFBD4] sm:py-0">{salonInfo.email}</a></li>
           </ul>
-        </div>
+        </Reveal>
 
-        <div>
-          <h4 className="mb-4 text-[11px] raleway font-semibold uppercase tracking-wider text-[#D4A817]">Follow</h4>
-          <ul className="space-y-3 text-sm text-[#FDFBD4]/70">
-            <li><a href="https://www.instagram.com/bollywoodsalon" target="_blank" rel="noopener noreferrer" className="transition hover:text-[#FDFBD4]">Instagram @bollywoodsalon</a></li>
-            <li><a href="#portfolio" className="transition hover:text-[#FDFBD4]">Portfolio</a></li>
-            <li><a href="#team" className="transition hover:text-[#FDFBD4]">The Team</a></li>
-            <li><a href="#about" className="transition hover:text-[#FDFBD4]">Our Story</a></li>
+        <Reveal delay={0.3}>
+          <h4 className="mb-4 text-xs font-body font-semibold uppercase tracking-wider text-[#D4A817]">Follow</h4>
+          <ul className="space-y-0.5 text-sm sm:space-y-3 text-[#FDFBD4]/70">
+            <li><a href="https://www.instagram.com/bollywoodsalon" target="_blank" rel="noopener noreferrer" className="inline-block py-3 transition hover:text-[#FDFBD4] sm:py-0">Instagram @bollywoodsalon</a></li>
+            <li><a href="#portfolio" className="inline-block py-3 transition hover:text-[#FDFBD4] sm:py-0">Portfolio</a></li>
+            <li><a href="#team" className="inline-block py-3 transition hover:text-[#FDFBD4] sm:py-0">The Team</a></li>
+            <li><a href="#about" className="inline-block py-3 transition hover:text-[#FDFBD4] sm:py-0">Our Story</a></li>
           </ul>
-        </div>
+        </Reveal>
       </div>
 
       <div className="relative z-10 flex flex-col gap-3 border-t border-[#D4A817]/10 pt-8 text-xs text-[#FDFBD4]/60 sm:flex-row sm:items-center sm:justify-between">
         <span>© 2026 Bollywood Salon. All rights reserved.</span>
-        <span className="text-[10px] uppercase tracking-[0.32em] text-[#D4A817]">Editorial hair studio</span>
+        <span className="text-xs uppercase tracking-[0.12em] text-[#D4A817]">Editorial hair studio</span>
       </div>
     </footer>
   );

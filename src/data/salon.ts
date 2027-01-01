@@ -1,4 +1,4 @@
-const withUnsplash = (id: string, w = 1200) =>
+const withUnsplash = (id: string, w = 800) =>
   `https://images.unsplash.com/photo-${id}?w=${w}&q=80&fit=crop&auto=format`;
 
 export type ServiceCategory = 'cut' | 'colour' | 'treatment' | 'bridal';
@@ -52,7 +52,7 @@ export const services: Service[] = [
     category: 'colour',
     from: '£120',
     description: 'Custom tonal blending, balayage, and gloss services blended to complement your skin and style.',
-    image: withUnsplash('1544006561-8562387b2e26'),
+    image: withUnsplash('1492106087820-71f1a00d2b11'),
     alt: 'Hair colour and balayage service'
   },
   {
@@ -61,7 +61,7 @@ export const services: Service[] = [
     category: 'treatment',
     from: '£55',
     description: 'Deep repair and keratin rituals that restore shine, strength, and movement to stressed hair.',
-    image: withUnsplash('1560473180-0b0f8989c8c1'),
+    image: withUnsplash('1634449571010-02389ed0f9b0'),
     alt: 'Hair treatment and keratin ritual'
   },
   {
@@ -70,7 +70,7 @@ export const services: Service[] = [
     category: 'bridal',
     from: '£200',
     description: 'Bespoke bridal hair and trial sessions designed for your wedding day editorial moment.',
-    image: withUnsplash('1534528741775-53994a69dafe'),
+    image: withUnsplash('1582095133179-bfd08e2fc6b3'),
     alt: 'Bridal hair styling'
   }
 ];
@@ -83,7 +83,7 @@ export const team: TeamMember[] = [
     specialty: 'Colour & Editorial',
     handle: '@marie.bollywood',
     bio: 'Former runway stylist with a signature in lived-in colour and effortless shape.',
-    image: withUnsplash('1580489944761-15a12d8c708d', 600)
+    image: withUnsplash('1544005313-94ddf0286df2', 600)
   },
   {
     id: 'chloe',
@@ -92,7 +92,7 @@ export const team: TeamMember[] = [
     specialty: 'Precision Cutting',
     handle: '@chloe.bollywood',
     bio: 'Architectural cuts and texture-led shaping for short and long hair.',
-    image: withUnsplash('1527982370561-be006772f5e2', 600)
+    image: withUnsplash('1494790108377-be9c29b29330', 600)
   },
   {
     id: 'tom',
@@ -101,7 +101,7 @@ export const team: TeamMember[] = [
     specialty: 'Menswear & Grooming',
     handle: '@tom.bollywood',
     bio: 'Modern barbering and grooming with an editorial finish.',
-    image: withUnsplash('1570259508385-277c9944f1a1', 600)
+    image: withUnsplash('1605980776566-0486c3ac7617', 600)
   }
 ];
 
@@ -112,7 +112,7 @@ export const testimonials: Testimonial[] = [
     role: 'Editorial client',
     stars: 5,
     quote: 'The colour is exactly how I imagined it—soft, expensive, and completely mine.',
-    image: withUnsplash('1535713875002-d1d0cf327fda', 400)
+    image: withUnsplash('1573496359142-b8d87734a5a2', 400)
   },
   {
     id: 't2',
@@ -133,22 +133,22 @@ export const testimonials: Testimonial[] = [
 ];
 
 export const portfolio = [
-  { id: 'p1', image: withUnsplash('1522337251118-5a8969ba140d', 900), label: 'Velvet Blowout' },
-  { id: 'p2', image: withUnsplash('1517841905240-472988babdf9', 900), label: 'Precision Cut' },
-  { id: 'p3', image: withUnsplash('1544006561-8562387b2e26', 900), label: 'Tonal Colour' },
-  { id: 'p4', image: withUnsplash('1560473180-0b0f8989c8c1', 900), label: 'Keratin Ritual' },
-  { id: 'p5', image: withUnsplash('1534528741775-53994a69dafe', 900), label: 'Bridal Updo' },
-  { id: 'p6', image: withUnsplash('1526836953706-bef1e6d1f393', 900), label: 'Gloss Finish' },
-  { id: 'p7', image: withUnsplash('1586503567195-25d4f0e0d5a6', 900), label: 'Editorial Waves' },
-  { id: 'p8', image: withUnsplash('1541089866903-7f623957008c', 900), label: 'Architectural Cut' }
+  { id: 'p1', image: withUnsplash('1522337360788-8b13dee7a37e', 700), label: 'Velvet Blowout' },
+  { id: 'p2', image: withUnsplash('1517841905240-472988babdf9', 700), label: 'Precision Cut' },
+  { id: 'p3', image: withUnsplash('1554519934-e32b1629d9ee', 700), label: 'Tonal Colour' },
+  { id: 'p4', image: withUnsplash('1595476108010-b4d1f102b1b1', 700), label: 'Keratin Ritual' },
+  { id: 'p5', image: withUnsplash('1582095133179-bfd08e2fc6b3', 700), label: 'Bridal Updo' },
+  { id: 'p6', image: withUnsplash('1492106087820-71f1a00d2b11', 700), label: 'Gloss Finish' },
+  { id: 'p7', image: withUnsplash('1470259078422-826894b933aa', 700), label: 'Editorial Waves' },
+  { id: 'p8', image: withUnsplash('1519699047748-de8e457a634e', 700), label: 'Architectural Cut' }
 ];
 
 export const beforeAfter = {
-  before: withUnsplash('1496747611176-88307946b7d0', 1200),
-  after: withUnsplash('1522337251118-5a8969ba140d', 1200)
+  before: withUnsplash('1580618672591-eb180b1a973f', 1200),
+  after: withUnsplash('1522337360788-8b13dee7a37e', 1200)
 };
 
-export const salonInterior = withUnsplash('1606982749117-85632b206a26', 1200);
+export const salonInterior = withUnsplash('1600948836101-f9ffda59d250', 1200);
 
 export const salonInfo = {
   name: 'Bollywood Salon',

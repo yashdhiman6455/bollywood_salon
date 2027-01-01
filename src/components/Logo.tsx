@@ -42,8 +42,8 @@ export function Logo({ className = 'h-10 w-10', theme }: LogoProps) {
 export function Wordmark({ className = '', theme }: { className?: string; theme: 'light' | 'dark' }) {
   return (
     <div className={cn(className, 'flex-col leading-none sm:flex')}>
-      <span className={`font-baskerville text-sm font-bold tracking-[0.22em] ${theme === 'dark' ? 'text-gold' : 'text-ink'}`}>BOLLYWOOD</span>
-      <span className={`mt-1 text-[9px] raleway tracking-[0.42em] uppercase ${theme === 'dark' ? 'text-zinc-400' : 'text-muted'}`}>SALON</span>
+      <span className={`font-display text-[15px] tracking-[0.12em] ${theme === 'dark' ? 'text-gold' : 'text-ink'}`}>BOLLYWOOD</span>
+      <span className={`mt-1 text-xs font-body tracking-[0.12em] uppercase ${theme === 'dark' ? 'text-zinc-400' : 'text-muted'}`}>SALON</span>
     </div>
   );
 }

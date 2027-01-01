@@ -1,5 +1,9 @@
-import { useCallback } from 'react';
-import { useTheme } from './hooks/useTheme';
+import { useCallback, useEffect } from 'react';
+import { MotionConfig } from 'framer-motion';
+import { useLenis } from './hooks/useLenis';
+import { handleSectionLinks, travelTo } from './lib/curtain';
+import { Curtain } from './components/Curtain';
+import { ScrollProgress } from './components/Motion';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { Marquee } from './components/Marquee';
@@ -13,23 +17,26 @@ import { Booking } from './components/Booking';
 import { Footer } from './components/Footer';
 
 export default function App() {
-  const { theme, mounted } = useTheme();
+  useLenis();
 
-  const scrollToBooking = useCallback(() => {
-    document.getElementById('booking')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  useEffect(() => {
+    document.addEventListener('click', handleSectionLinks);
+    return () => document.removeEventListener('click', handleSectionLinks);
   }, []);
 
-  if (!mounted) return null;
-
-  document.documentElement.classList.toggle('dark', theme === 'dark');
-  document.documentElement.classList.toggle('light', theme === 'light');
+  const scrollToBooking = useCallback(() => {
+    void travelTo('booking');
+  }, []);
 
   return (
-    <div className="min-h-screen bg-cream text-ink antialiased selection:bg-gold selection:text-cream transition-colors duration-500">
+    <MotionConfig reducedMotion="user">
+    <div className="min-h-screen overflow-x-clip bg-cream dark:bg-onyx text-ink dark:text-cream antialiased selection:bg-gold selection:text-cream transition-colors duration-500">
+      <Curtain />
+      <ScrollProgress />
       <Navbar onBook={scrollToBooking} />
       <Hero onBook={scrollToBooking} />
       <Marquee />
-      <Services onBook={() => {}} onScrollToBooking={scrollToBooking} />
+      <Services onBook={scrollToBooking} onScrollToBooking={scrollToBooking} />
       <BeforeAfter />
       <Portfolio />
       <About />
@@ -38,5 +45,6 @@ export default function App() {
       <Booking />
       <Footer />
     </div>
+    </MotionConfig>
   );
 }

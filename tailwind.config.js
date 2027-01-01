@@ -4,13 +4,16 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        baskerville: ['Libre Baskerville', 'Georgia', 'serif'],
-        raleway: ['Raleway', 'Inter', 'system-ui', 'sans-serif']
+        display: ['Marcellus', 'Georgia', 'serif'],
+        body: ['Figtree', 'system-ui', 'sans-serif']
       },
       colors: {
         // Cream palette
         cream: '#FDFBD4',
         creamDark: '#F5F3C0',
+        parchment: '#FDFBD4',
+        cocoa: '#5C4033',
+        amber: '#D4A817',
         // Dark palette
         obsidian: '#0A0A0A',
         onyx: '#0D0D0D',
