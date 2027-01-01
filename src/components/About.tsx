@@ -10,7 +10,7 @@ export function About() {
           <Reveal y={12}><p className="eyebrow mb-3">Scene 04 — The House</p></Reveal>
           <RiseText text="Our Story" className="section-head mb-4" />
           <p className="text-base leading-relaxed text-[#1A1A1A] dark:text-[#FDFBD4]/80 max-w-md">
-            Bollywood Salon was built on the belief that hair is a form of editorial art. From the first consultation to the final mirror reveal, we compose colour, cut, and texture around you—not the trend.
+            Mehak's Makeover was built on the belief that beauty is a form of editorial art. From the first consultation to the final mirror reveal, we compose colour, cut, and texture around you—not the trend.
           </p>
         </div>
       </div>

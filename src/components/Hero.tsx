@@ -1,8 +1,8 @@
 import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion';
 import { useRef } from 'react';
-import { GoldDust } from './GoldDust';
 import { useCurtain } from '../lib/curtain';
 import { EASE, Magnetic, RiseText } from './Motion';
+import { HeroLockup } from './Logo';
 
 interface HeroProps {
   onBook: () => void;
@@ -50,7 +50,7 @@ export function Hero({ onBook }: HeroProps) {
           animate={ready ? { scale: 1.04 } : undefined}
           transition={{ duration: 2.4, delay: heroDelay - 0.1, ease: EASE }}
           src="/Gemini_Generated_Image_a23087426adf7ea0.png"
-          alt="Bollywood Salon editorial hair studio"
+          alt="Mehak's Makeover editorial beauty studio"
           loading="eager"
           decoding="async"
           className="h-full w-full object-cover object-center"
@@ -69,13 +69,12 @@ export function Hero({ onBook }: HeroProps) {
         <div className="absolute top-0 left-0 right-0 h-2/3 bg-gradient-to-b from-[#09090A]/60 via-transparent to-transparent" />
       </div>
 
-      {/* Subtle ambient gold ring glow (centered, subtle) */}
+      {/* Subtle ambient gold ring glow (centered, subtle) - no GoldDust sparkle artifacts */}
       <div className="absolute inset-0 z-10 pointer-events-none">
         <motion.div style={{ x: ringX, y: ringY, scale: ringScale }} className="absolute left-1/2 top-1/2 -ml-[250px] -mt-[250px] h-[500px] w-[500px] rounded-full border border-[#D4A817]/10 sm:-ml-[350px] sm:-mt-[350px] sm:h-[700px] sm:w-[700px]" />
-        <GoldDust className="absolute inset-0 h-full w-full" />
       </div>
 
-      {/* Left Column: Single Large Lockup + Copy */}
+      {/* Left Column: Horizontal Luxury Lockup + Copy */}
       <motion.div
         className="relative z-20 flex w-full max-w-7xl items-start justify-between gap-12 px-4 sm:px-6"
         style={{ y: copyY, opacity: copyOpacity }}
@@ -84,22 +83,16 @@ export function Hero({ onBook }: HeroProps) {
           initial="hidden"
           animate="show"
           transition={{ delay: 0.3, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-          className="flex min-w-0 max-w-[620px] flex-col gap-7"
+          className="flex min-w-0 max-w-[620px] flex-col gap-6"
         >
-          {/* SINGLE LARGE HERO LOCKUP: Main logo image from public folder - no box, no shadow */}
-          <motion.img
-            src="/main logo.png"
-            alt="Bollywood Salon"
+          {/* HORIZONTAL LUXURY LOCKUP: Circular MM emblem + "MEHAK'S MAKEOVER" in metallic gold serif + subtitle */}
+          <motion.div
             initial={{ opacity: 0, y: 24 }}
             animate={ready ? { opacity: 1, y: 0 } : undefined}
             transition={{ delay: heroDelay, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-            style={{
-              // Fades the edges of the logo file, whose own black backdrop shows as a box on phones.
-              maskImage: 'linear-gradient(to right, transparent, #000 9%, #000 93%, transparent), linear-gradient(to bottom, transparent, #000 24%, #000 76%, transparent)',
-              maskComposite: 'intersect'
-            }}
-            className="w-48 sm:w-64 md:w-80 shrink-0 mb-6"
-          />
+          >
+            <HeroLockup theme="dark" />
+          </motion.div>
 
           {/* Headline */}
           <RiseText
@@ -114,26 +107,33 @@ export function Hero({ onBook }: HeroProps) {
           <motion.p
             initial={{ opacity: 0, y: 20 }}
             animate={ready ? { opacity: 1, y: 0 } : undefined}
-            transition={{ delay: heroDelay + 0.6, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ delay: heroDelay + 0.5, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
             className="text-lg font-body leading-relaxed text-[#FDFBD4]/90 max-w-md sm:text-xl"
           >
             Expert colour. Effortless style. Every time.
           </motion.p>
 
-          {/* CTAs */}
+          {/* CTAs - Primary gold pill + Secondary ghost pill */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={ready ? { opacity: 1, y: 0 } : undefined}
-            transition={{ delay: heroDelay + 0.75, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ delay: heroDelay + 0.7, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
             className="flex flex-col items-start gap-4 sm:flex-row sm:gap-6"
           >
             <Magnetic>
-              <button type="button" onClick={onBook} className="btn-gold">
+              <button
+                type="button"
+                onClick={onBook}
+                className="btn-gold px-8 py-4 text-base"
+              >
                 BOOK YOUR APPOINTMENT
               </button>
             </Magnetic>
             <Magnetic>
-              <a href="#portfolio" className="btn-ghost border-[#FDFBD4]/30 text-[#FDFBD4] hover:bg-[#FDFBD4]/10 hover:text-[#FDFBD4]">
+              <a
+                href="#portfolio"
+                className="btn-ghost border-[#FDFBD4]/30 text-[#FDFBD4] hover:bg-[#FDFBD4]/10 hover:text-[#FDFBD4] px-8 py-4 text-base"
+              >
                 VIEW OUR WORK
               </a>
             </Magnetic>

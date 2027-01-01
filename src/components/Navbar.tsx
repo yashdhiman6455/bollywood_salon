@@ -6,10 +6,10 @@ import { ThemeToggle } from './ThemeToggle';
 import { Logo, Wordmark } from './Logo';
 
 const links = [
-  { href: '#services', label: 'Services' },
-  { href: '#portfolio', label: 'Portfolio' },
-  { href: '#team', label: 'Team' },
-  { href: '#about', label: 'About' }
+  { href: '#services', label: 'SERVICES' },
+  { href: '#portfolio', label: 'PORTFOLIO' },
+  { href: '#team', label: 'TEAM' },
+  { href: '#about', label: 'ABOUT' }
 ];
 
 interface NavbarProps {
@@ -74,9 +74,9 @@ export function Navbar({ onBook }: NavbarProps) {
       }`}>
         <nav className="flex max-w-7xl items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <a href="#hero" className="-my-1 flex items-center gap-2.5 py-1" aria-label="Bollywood Salon home">
+            <a href="#hero" className="-my-1 flex items-center gap-2.5 py-1" aria-label="Mehak's Makeover home">
               <Logo className="h-9 w-9 shrink-0" theme={onCream ? 'light' : 'dark'} />
-              <Wordmark theme={onCream ? 'light' : 'dark'} className="hidden sm:block" />
+              <Wordmark theme={onCream ? 'light' : 'dark'} showSubtitle className="hidden sm:block" />
             </a>
           </div>
 
@@ -86,7 +86,7 @@ export function Navbar({ onBook }: NavbarProps) {
                 key={link.href}
                 href={link.href}
                 aria-current={active === link.href ? 'true' : undefined}
-                className={`nav-link text-[13px] font-body font-medium uppercase tracking-wider transition-colors ${tone} ${onCream ? 'hover:text-[#8A6700]' : 'hover:text-[#D4A817]'} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4A817]/60`}
+                className={`nav-link text-[12px] font-body font-medium uppercase tracking-wider transition-colors ${tone} ${onCream ? 'hover:text-[#8A6700]' : 'hover:text-[#D4A817]'} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4A817]/60`}
               >
                 {link.label}
               </a>

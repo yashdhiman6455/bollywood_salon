@@ -151,11 +151,11 @@ export const beforeAfter = {
 export const salonInterior = withUnsplash('1600948836101-f9ffda59d250', 1200);
 
 export const salonInfo = {
-  name: 'Bollywood Salon',
+  name: "Mehak's Makeover",
   hours: 'Tue – Sat: 10:00 AM – 7:00 PM',
   address: 'Flagship Studio • Bandra West, Mumbai',
   phone: '+91 98200 12345',
-  email: 'hello@bollywoodsalon.in'
+  email: 'hello@mehaksmakeover.in'
 };
 
 export const marqueeItems = [
