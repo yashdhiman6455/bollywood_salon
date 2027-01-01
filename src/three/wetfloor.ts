@@ -56,7 +56,7 @@ export function createWetFloor() {
     }
   });
   const material = floor.material as import('three').ShaderMaterial;
-  material.uniforms.tNoise.value = maps.skin();
+  material.uniforms.tNoise.value = maps.grain();
   material.transparent = true;
   material.premultipliedAlpha = true;
   floor.rotation.x = -Math.PI / 2;
