@@ -43,7 +43,7 @@ export function Loader({ onDone }: { onDone: () => void }) {
   useEffect(() => {
     const jobs: Promise<unknown>[] = [
       document.fonts.ready,
-      import('../three/scenes').catch(() => null),
+      import('../three/scenes').then((scenes) => scenes.prepare()).catch(() => null),
       ...portfolio.map((item) => loadImage(`photos/${item.id}.jpg`))
     ];
     let finished = 0;

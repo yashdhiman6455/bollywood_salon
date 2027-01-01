@@ -20,7 +20,7 @@ import { createStage, type Frame, type SceneParts } from './stage';
 import { createFinish, type Finish } from './finish';
 import { createWetFloor } from './wetfloor';
 import { createDust, createOffcuts } from './dust';
-import { BEARDS, blendCut, createHead, CUTS, type Cut, type Head } from './head';
+import { BEARDS, blendCut, createHead, prepareHeads, CUTS, type Cut, type Head } from './head';
 import { LONG_CUTS, type LongCut } from './longhair';
 import {
   createBridal,
@@ -38,6 +38,9 @@ import {
 const { smoothstep, clamp, lerp } = MathUtils;
 const isSmall = () => window.innerWidth < 768;
 const strandCount = () => (isSmall() ? 5500 : 11000);
+
+/** Call before mounting a scene with people in it. */
+export const prepare = () => prepareHeads(strandCount());
 
 function addSun({ scene }: SceneParts) {
   const sun = new DirectionalLight('#fff6ec', 1.9);
