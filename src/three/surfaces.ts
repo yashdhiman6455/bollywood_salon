@@ -60,8 +60,8 @@ function bake(height: (u: number, v: number) => number, steep: number) {
   return texture;
 }
 
-/** Fine leathery grain: pits joined by creases. */
-function grainMap() {
+/** Pores joined by fine creases. */
+function skinMap() {
   const cells = 26;
   const random = seeded(21);
   const points = Float32Array.from({ length: cells * cells * 2 }, random);
@@ -82,6 +82,18 @@ function grainMap() {
     }
     return 0.35 + 0.4 * Math.min(1, (next - near) * 2.6) - 0.35 * Math.exp(-((near / 0.2) ** 2));
   }, 1.5);
+}
+
+/** Twill, for the cape. */
+function clothMap() {
+  const threads = 32;
+  return bake((u, v) => {
+    const x = u * threads;
+    const y = v * threads;
+    const over = (Math.floor(x) + Math.floor(y)) % 4 < 2;
+    const round = (t: number) => Math.sin(Math.PI * (t - Math.floor(t)));
+    return over ? 0.45 + 0.5 * round(x) : 0.15 + 0.5 * round(y);
+  }, 0.8);
 }
 
 /** Fine lines left by polishing. */
@@ -125,7 +137,7 @@ const once = (make: () => DataTexture) => () => {
 };
 
 /** Made on first use, then shared by every scene. */
-export const maps = { grain: once(grainMap), brushed: once(brushedMap), drops: once(dropsMap) };
+export const maps = { skin: once(skinMap), cloth: once(clothMap), brushed: once(brushedMap), drops: once(dropsMap) };
 
 export const reliefVertex = /* glsl */ `
   varying vec3 vSpot, vFacing;

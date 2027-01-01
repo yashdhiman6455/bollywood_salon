@@ -42,7 +42,7 @@ const fogFragment = /* glsl */ `
   uniform vec2 uClip, uEdge;
   uniform float uTime, uDensity, uBeam;
 
-  // How much lamp light gets past the photos to this point.
+  // How much lamp light gets past the heads to this point.
   float lit(vec3 p) {
     vec3 to = uLamp - p;
     float reach = length(to);
@@ -167,7 +167,7 @@ export function createFinish(renderer: WebGLRenderer, camera: PerspectiveCamera)
   const fog = pass(
     fogFragment,
     {
-      tDepth: { value: shot.depthTexture }, tNoise: { value: maps.grain() }, uUnproject: { value: new Matrix4() },
+      tDepth: { value: shot.depthTexture }, tNoise: { value: maps.skin() }, uUnproject: { value: new Matrix4() },
       uEye: { value: new Vector3() }, uForward: { value: new Vector3() }, uAir: { value: new Color('#7cc4c0') },
       uLamp: { value: new Vector3(-3.4, 4.6, 1.2) }, uAim: { value: new Vector3(0.6, -1, 0) },
       uBodies: { value: [new Vector4(), new Vector4()] }, uClip: { value: new Vector2() }, uEdge: { value: new Vector2(0.0001, 0.0001) },
@@ -209,7 +209,13 @@ export function createFinish(renderer: WebGLRenderer, camera: PerspectiveCamera)
       up.forEach((target, i) => target.setSize(...part(2 ** (i + 1))));
       grade.uniforms.uFogTexel.value.set(1 / mist.width, 1 / mist.height);
     },
-    draw: (scene: Scene) => {
+    /** Draws the scene between two points across the picture, 0 to 1. */
+    draw: (scene: Scene, from = 0, to = 1) => {
+      const left = Math.round(shot.width * from);
+      const width = Math.round(shot.width * to) - left;
+      if (width <= 0) return;
+      shot.scissorTest = from > 0 || to < 1;
+      shot.scissor.set(left, 0, width, shot.height);
       renderer.setRenderTarget(shot);
       renderer.render(scene, camera);
     },

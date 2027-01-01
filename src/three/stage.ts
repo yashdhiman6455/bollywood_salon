@@ -21,6 +21,8 @@ export interface SceneHandlers {
   resize?: (aspect: number, width: number, height: number) => void;
   /** Mist, glow and colour grading. Without it the scene is drawn as is. */
   finish?: Finish;
+  /** Replaces the single draw into `finish`, e.g. for a split-screen comparison. */
+  render?: (finish: Finish) => void;
   /** Called with 0.75, 0.5... when the device cannot keep up. */
   lighten?: (quality: number) => void;
   dispose?: () => void;
@@ -75,7 +77,8 @@ export function createStage(
       renderer.render(scene, camera);
       return;
     }
-    finish.draw(scene);
+    if (handlers.render) handlers.render(finish);
+    else finish.draw(scene);
     finish.develop(time);
   };
 

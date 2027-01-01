@@ -7,7 +7,7 @@ const names: Record<string, string> = {
   top: 'Welcome',
   services: 'Services',
   tools: 'Our tools',
-  look: 'Find your look',
+  look: 'Try a look',
   portfolio: 'Our work',
   about: 'About us',
   team: 'The team',

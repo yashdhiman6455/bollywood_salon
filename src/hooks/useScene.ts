@@ -20,6 +20,7 @@ export function useScene(mount: (scenes: Scenes, canvas: HTMLCanvasElement) => S
         if (!entry.isIntersecting) return;
         observer.disconnect();
         import('../three/scenes')
+          .then((scenes) => scenes.prepare().then(() => scenes))
           .then((scenes) => {
             if (cancelled) return;
             stageRef.current = mountRef.current(scenes, canvas);

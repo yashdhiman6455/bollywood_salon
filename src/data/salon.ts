@@ -89,41 +89,16 @@ export const testimonials = [
   }
 ];
 
-export interface Look {
-  /** Also the photo's file name. */
-  id: string;
-  name: string;
-  note: string;
-  service: string;
-}
-
-export const looks: Record<'women' | 'men', Look[]> = {
-  women: [
-    { id: 'look-waves', name: 'Honey waves', note: 'Loose waves with warm ends that catch the light.', service: 'Hair colour' },
-    { id: 'long-layers', name: 'Long layers', note: 'Length stays, weight goes. Easy to blow-dry at home.', service: 'Women’s styling' },
-    { id: 'natural-curls', name: 'Natural curls', note: 'Cut dry, curl by curl, so the shape holds.', service: 'Women’s styling' },
-    { id: 'lavender', name: 'Lavender', note: 'Lightened first, then toned. Allow a full afternoon.', service: 'Hair colour' },
-    { id: 'look-bridal', name: 'Bridal bun', note: 'A low bun with fresh flowers, set to last the whole day.', service: 'Bride & groom' }
-  ],
-  men: [
-    { id: 'look-quiff', name: 'Side-swept quiff', note: 'Short sides, height in front, and a beard to match.', service: 'Men’s grooming' },
-    { id: 'look-slick', name: 'Slick back', note: 'Grown out and combed back with a light wet finish.', service: 'Men’s grooming' },
-    { id: 'look-mullet', name: 'Modern mullet', note: 'Textured on top, tight at the temples, long behind.', service: 'Men’s grooming' },
-    { id: 'look-tied', name: 'Tied back, full beard', note: 'Long hair tied away from a shaped full beard.', service: 'Men’s grooming' },
-    { id: 'textured-crop', name: 'Curly crop', note: 'Curls kept on top with a clean taper below.', service: 'Men’s grooming' }
-  ]
-};
-
 export const portfolio = [
-  { id: 'bridal-veil', label: 'Bridal hair and make-up' },
+  { id: 'long-layers', label: 'Long layers' },
   { id: 'skin-fade', label: 'Skin fade' },
-  { id: 'blow-dry', label: 'Blow-dry' },
-  { id: 'beard-trim', label: 'Beard trim' },
+  { id: 'lavender', label: 'Lavender colour' },
+  { id: 'textured-crop', label: 'Textured crop' },
+  { id: 'natural-curls', label: 'Natural curls' },
+  { id: 'full-beard', label: 'Slick back, full beard' },
   { id: 'rolled-updo', label: 'Rolled updo' },
   { id: 'side-part', label: 'Side part' },
-  { id: 'foils', label: 'Foil highlights' },
-  { id: 'full-beard', label: 'Slick back, full beard' },
-  { id: 'clipper-cut', label: 'Clipper cut' },
+  { id: 'blow-dry', label: 'Blow-dry' },
   { id: 'hot-shave', label: 'Hot towel shave' }
 ];
 

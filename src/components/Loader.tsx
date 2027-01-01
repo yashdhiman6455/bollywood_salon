@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { Scissors } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { portfolio } from '../data/salon';
 import { Logo } from './Logo';
 
 /** Long enough to see the cut, even when everything is already cached. */
@@ -42,9 +43,8 @@ export function Loader({ onDone }: { onDone: () => void }) {
   useEffect(() => {
     const jobs: Promise<unknown>[] = [
       document.fonts.ready,
-      import('../three/scenes').catch(() => null),
-      // What the visitor sees first; the rest loads behind it.
-      ...['hero-her', 'hero-him', 'style-her', 'style-him', 'style-colour', 'style-wedding'].map((name) => loadImage(`photos/${name}.jpg`))
+      import('../three/scenes').then((scenes) => scenes.prepare()).catch(() => null),
+      ...portfolio.map((item) => loadImage(`photos/${item.id}.jpg`))
     ];
     let finished = 0;
     jobs.forEach((job) => job.then(() => (finished += 1)));

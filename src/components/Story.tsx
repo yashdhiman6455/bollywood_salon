@@ -25,7 +25,7 @@ const pairs = (key: 'base' | 'glow') => worlds.flatMap((world) => [world[key], w
 
 /**
  * The hero and the four services share one pinned 3D scene. Dust gathers into
- * two portraits, then scrolling brings in a photo and a tool for each service.
+ * a woman and a man, then scrolling takes them through each service.
  */
 export function Story({ onBook, started }: StoryProps) {
   const sectionRef = useRef<HTMLDivElement>(null);
@@ -41,7 +41,7 @@ export function Story({ onBook, started }: StoryProps) {
     return Math.max(0, -section.getBoundingClientRect().top / panel.offsetHeight);
   };
 
-  const { canvasRef, failed } = useScene((scenes, canvas) =>
+  const { canvasRef } = useScene((scenes, canvas) =>
     scenes.mountStory(canvas, readPosition, () => startedRef.current)
   );
 
@@ -64,19 +64,12 @@ export function Story({ onBook, started }: StoryProps) {
   return (
     <div id="top" ref={sectionRef} className="relative bg-petrol">
       <motion.div style={{ background }} className="sticky top-0 h-[100svh] overflow-hidden">
-        {/* A magazine masthead: the portraits hang in front of the name. */}
+        {/* A magazine masthead: they stand in front of the name. */}
         <motion.h1 style={{ y: lift }} className="display absolute inset-x-0 top-[4.75rem] text-center text-[18.6vw] !leading-[0.8] text-ice">
           Bollywood <span className="sr-only">Salon</span>
         </motion.h1>
         <canvas ref={canvasRef} aria-hidden className="absolute inset-0 h-full w-full" />
-        {failed && (
-          <img
-            src={`photos/${['hero-her', 'style-her', 'style-him', 'style-colour', 'style-wedding'][chapter]}.jpg`}
-            alt=""
-            className="absolute right-[6%] top-[16%] h-[44%] object-cover lg:h-[74%]"
-          />
-        )}
-        {/* On phones the copy sits over the photo, so it fades into the colour. */}
+        {/* On phones the copy sits over their shoulders, so they fade into the colour. */}
         <motion.div aria-hidden style={{ backgroundImage: floor }} className="absolute inset-x-0 bottom-0 h-[52%] lg:hidden" />
         {/* Where you are in the services. */}
         <div
@@ -108,7 +101,7 @@ export function Story({ onBook, started }: StoryProps) {
                   Book a chair
                 </a>
                 <a href="#look" className="btn bg-ice text-night hover:bg-white">
-                  Find your look
+                  Try a look in 3D
                 </a>
               </div>
             </div>
