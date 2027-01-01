@@ -13,16 +13,6 @@ export function Curtain() {
     void openWhenLoaded(HERO);
   }, []);
 
-  const draw = (delay: number) => ({
-    stroke: '#D4A817',
-    strokeWidth: 5,
-    strokeLinecap: 'round' as const,
-    strokeLinejoin: 'round' as const,
-    initial: { pathLength: 0, opacity: 0 },
-    animate: { pathLength: 1, opacity: 1 },
-    transition: { pathLength: { duration: 0.7, delay, ease: EASE }, opacity: { duration: 0.1, delay } }
-  });
-
   return (
     <div className={`fixed inset-0 z-[100] overflow-hidden ${closed ? '' : 'pointer-events-none'}`}>
       <span role="status" className="sr-only">{closed ? `Loading ${label === 'Loading' ? '' : label}` : ''}</span>
@@ -46,10 +36,14 @@ export function Curtain() {
             exit={{ opacity: 0, scale: 1.12 }}
             transition={{ duration: 0.3 }}
           >
-            <svg viewBox="0 0 120 120" fill="none" className="h-24 w-24 sm:h-28 sm:w-28">
-              <motion.path {...draw(0.15)} d="M28 24H47C60 24 67 31 67 41C67 50 61 55 52 56C63 57 71 65 71 77C71 89 60 96 45 96H28V24Z" />
-              <motion.path {...draw(0.25)} d="M88 31C79 20 59 22 55 37C51 51 77 55 81 69C85 84 68 99 50 92C41 89 39 81 39 77" />
-            </svg>
+            <motion.img
+              src="/mehak.png"
+              alt="Mehak's Makeover"
+              className="h-24 w-24 sm:h-28 sm:w-28"
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.6, ease: EASE }}
+            />
             <motion.p
               className="font-display text-xl text-[#FDFBD4] sm:text-2xl"
               initial={{ opacity: 0, y: 10 }}
